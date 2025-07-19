@@ -1,0 +1,27 @@
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: black;
+}
+
+.list-cell:hover {
+    -fx-background-color: rgb(99, 203, 255);
+    -fx-background-radius: 3;
+    -fx-text-fill: black;
+}
+
+.list-cell:selected {
+    -fx-background-color: rgb(106, 173, 232);
+    -fx-background-radius: 3;
+    -fx-text-fill: black;
+}
+
+/* Optional: remove scroll pane's background */
+.list-view,
+.list-view .scroll-pane,
+.list-view .viewport {
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}

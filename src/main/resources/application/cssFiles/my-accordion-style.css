@@ -1,0 +1,53 @@
+/* === Accordion principal === */
+#constr-accordion {
+    -fx-background-color: linear-gradient(
+        from 0% 0% to 100% 0%,
+        rgba(180, 180, 180, 0.5) 0%,
+        rgba(150, 150, 150, 0.8) 100%
+    );
+    -fx-background-radius: 4px;
+    -fx-padding: 20;
+    -fx-border-color: #777;
+    -fx-border-width: 1px;
+}
+
+/* === TitledPane général === */
+.titled-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: #aaa;
+    -fx-border-width: 0 0 1px 0; /* séparateur horizontal */
+}
+
+/* === En-tête (barre de titre) du TitledPane === */
+.titled-pane > .title {
+    -fx-background-color: linear-gradient(
+        from 0% 0% to 100% 0%,
+        rgba(180, 180, 180, 0.5) 0%,
+        rgba(150, 150, 150, 0.8) 100%
+    );
+    -fx-text-fill: #333;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10;
+}
+
+/* === En-tête quand le TitledPane est ouvert === */
+.titled-pane:expanded > .title {
+    -fx-background-color: linear-gradient(
+        from 0% 0% to 100% 0%,
+        rgba(160, 160, 160, 0.6) 0%,
+        rgba(130, 130, 130, 0.8) 100%
+    );
+}
+
+/* === Contenu visible du TitledPane (GridPane) === */
+.titled-pane > .content {
+    -fx-background-color: linear-gradient(
+        from 0% 0% to 100% 0%,
+        rgba(180, 180, 180, 0.5) 0%,
+        rgba(150, 150, 150, 0.8) 100%
+    );
+    -fx-padding: 20;
+    -fx-border-color: #ccc;
+    -fx-border-width: 1px 0 0 0;
+}

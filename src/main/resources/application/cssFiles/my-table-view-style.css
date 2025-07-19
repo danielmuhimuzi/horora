@@ -1,0 +1,65 @@
+/* === Base TableView style === */
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: rgb(106, 173, 232);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5;
+}
+
+/* === Header area === */
+.table-view .column-header-background {
+    -fx-background-color: linear-gradient(
+        from 0% 0% to 100% 0%,
+        rgba(180, 180, 180, 0.5),
+        rgba(150, 150, 150, 0.8)
+    );
+}
+
+.table-view .column-header {
+    -fx-font-weight: bold;
+    -fx-text-fill: black;
+    -fx-font-size: 12px;
+    -fx-padding: 10;
+}
+
+/* === Row base === */
+.table-row-cell {
+    -fx-border-color: transparent;
+    -fx-background-color: rgba(255, 255, 255, 0.5); /* semi-transparent white */
+    -fx-text-fill: black;
+    -fx-font-size: 10px;
+}
+
+/* === Cell-specific style for clarity */
+.table-cell {
+    -fx-padding: 6 12;
+    -fx-text-fill: black;
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+/* === Hover effect (MyButton-style) */
+.table-row-cell:hover {
+    -fx-background-color: rgb(99, 203, 255);
+    -fx-text-fill: black;
+    -fx-background-radius: 3;
+}
+
+/* === Selection effect (MyButton-style) */
+.table-row-cell:filled:selected {
+    -fx-background-color: rgb(106, 173, 232);
+    -fx-text-fill: black;
+    -fx-background-radius: 3;
+}
+
+/* === Placeholder text when empty === */
+.table-view .placeholder {
+    -fx-text-fill: #444;
+    -fx-font-style: italic;
+    -fx-font-size: 13px;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}

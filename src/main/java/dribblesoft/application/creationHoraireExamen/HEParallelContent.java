@@ -1,0 +1,46 @@
+package dribblesoft.application.creationHoraireExamen;
+
+import dribblesoft.DataRepresntation.DataModel.Classe;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.collections.ObservableList;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class HEParallelContent extends TabPane {
+    private BooleanBinding saved;
+
+    public HEParallelContent() {
+        for (Classe.Degre degre : Classe.Degre.values()) {
+            if (!degre.equals(Classe.Degre.SEPTIEME) && !degre.equals(Classe.Degre.HUITIEME)) {
+                HEParallelTab tab = new HEParallelTab(degre);
+                this.getTabs().add(tab);
+            }
+        }
+        buildSavedBinding();
+    }
+
+    private void buildSavedBinding() {
+        ObservableList<Tab> tabs = this.getTabs();
+        List<ReadOnlyBooleanProperty> properties = new ArrayList<>();
+
+        for (Tab tab : tabs) {
+            HEParallelTab tct = (HEParallelTab) tab;
+
+            if(tct.wasLastTCSaved() != null)
+                properties.add(tct.wasLastTCSaved());
+        }
+
+        System.out.println("last saved properties : ");
+        System.out.println(properties);
+
+        this.saved = properties.get(0).and(properties.get(1)).and(properties.get(2).and(properties.get(3)));
+    }
+
+    public BooleanBinding savedProperty() {
+        return this.saved;
+    }
+}
