@@ -17,8 +17,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 
-import java.util.Objects;
-
 public class Place extends VBox {
 	private SalleExamenData data;
 	private Label numero;
@@ -49,7 +47,7 @@ public class Place extends VBox {
 			String classeString = "";
 			classeString += cl.getDegre().getValeur().chiffre();
 			classeString += option.getAbreviation().getValeur();
-			if(cl.getOrdre().getValeur() != null || !Objects.equals(cl.getOrdre().getValeur(), ""))
+			if(!(cl.getOrdre().getValeur() == null || cl.getOrdre().getValeur().isEmpty()))
 				classeString += " " + cl.getOrdre().getValeur();
 			this.classe = new Label(classeString);
 		} catch (DatabaseAccessException dae) {
@@ -70,6 +68,7 @@ public class Place extends VBox {
 	public void populate() {
 		if(data != null) {
 			this.createLabels();
+			this.getChildren().clear();
 			this.getChildren().addAll(numero, classe);
 		}
 	}

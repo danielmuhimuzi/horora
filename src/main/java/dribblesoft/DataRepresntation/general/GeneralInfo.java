@@ -21,6 +21,12 @@ public class GeneralInfo extends BaseDataModel {
     private final Field<String> e_mail = new Field<>("E_MAIL");
     private final Field<String> webSite = new Field<>("SITE WEB");
     private final Field<String> tele = new Field<>("TELE");
+    // Nouveaux champs pour l'authentification matérielle
+    private final Field<String> pcMacAddress = new Field<>("pc_mac_address");
+    private final Field<String> pcDiskSerial = new Field<>("pc_disk_serial");
+    private final Field<String> pcMotherboardId = new Field<>("pc_motherboard_id");
+    private final Field<String> pcCpuId = new Field<>("pc_cpu_id");
+    private final Field<String> pcHardwareHash = new Field<>("pc_hardware_hash");
 
     private static GeneralInfo uniqueInstance;
 
@@ -54,6 +60,12 @@ public class GeneralInfo extends BaseDataModel {
         if (e_mail.isUpdated()) updateData.add(e_mail);
         if (webSite.isUpdated()) updateData.add(webSite);
         if (tele.isUpdated()) updateData.add(tele);
+        // Ajout des nouveaux champs dans la mise à jour
+        if (pcMacAddress.isUpdated()) updateData.add(pcMacAddress);
+        if (pcDiskSerial.isUpdated()) updateData.add(pcDiskSerial);
+        if (pcMotherboardId.isUpdated()) updateData.add(pcMotherboardId);
+        if (pcCpuId.isUpdated()) updateData.add(pcCpuId);
+        if (pcHardwareHash.isUpdated()) updateData.add(pcHardwareHash);
 
         for (Field<String> field : updateData) {
             query.eraseData();
@@ -89,6 +101,12 @@ public class GeneralInfo extends BaseDataModel {
                 else if (attribut.equals(e_mail.getAttribut())) e_mail.setValeur(valeur);
                 else if (attribut.equals(webSite.getAttribut())) webSite.setValeur(valeur);
                 else if (attribut.equals(tele.getAttribut())) tele.setValeur(valeur);
+                // Ajout des nouveaux champs dans la sélection
+                else if (attribut.equals(pcMacAddress.getAttribut())) pcMacAddress.setValeur(valeur);
+                else if (attribut.equals(pcDiskSerial.getAttribut())) pcDiskSerial.setValeur(valeur);
+                else if (attribut.equals(pcMotherboardId.getAttribut())) pcMotherboardId.setValeur(valeur);
+                else if (attribut.equals(pcCpuId.getAttribut())) pcCpuId.setValeur(valeur);
+                else if (attribut.equals(pcHardwareHash.getAttribut())) pcHardwareHash.setValeur(valeur);
             }
         } catch (SQLException e) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
@@ -177,5 +195,46 @@ public class GeneralInfo extends BaseDataModel {
 
     public void setTele(String tele) {
         this.tele.setValeur(tele);
+    }
+
+    // Nouveaux getters et setters pour les identifiants matériels
+    public Field<String> getPcMacAddress() {
+        return pcMacAddress;
+    }
+
+    public void setPcMacAddress(String macAddress) {
+        this.pcMacAddress.setValeur(macAddress);
+    }
+
+    public Field<String> getPcDiskSerial() {
+        return pcDiskSerial;
+    }
+
+    public void setPcDiskSerial(String diskSerial) {
+        this.pcDiskSerial.setValeur(diskSerial);
+    }
+
+    public Field<String> getPcMotherboardId() {
+        return pcMotherboardId;
+    }
+
+    public void setPcMotherboardId(String motherboardId) {
+        this.pcMotherboardId.setValeur(motherboardId);
+    }
+
+    public Field<String> getPcCpuId() {
+        return pcCpuId;
+    }
+
+    public void setPcCpuId(String cpuId) {
+        this.pcCpuId.setValeur(cpuId);
+    }
+
+    public Field<String> getPcHardwareHash() {
+        return pcHardwareHash;
+    }
+
+    public void setPcHardwareHash(String hardwareHash) {
+        this.pcHardwareHash.setValeur(hardwareHash);
     }
 }

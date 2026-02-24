@@ -186,7 +186,7 @@ public class HCVerificationClassePage extends ScrollPane {
     }
 
     public boolean chargeHoraireCompatible() {
-        return this.charge == this.exc.getNombreHeures();
+        return this.charge <= this.exc.getNombreHeures();
     }
 
     public boolean areContraintesCoursCorrect() {

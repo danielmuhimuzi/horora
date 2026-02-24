@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
@@ -20,7 +21,29 @@
     </properties>
 
     <dependencies>
-        <!-- JavaFX (Windows native libs) -->
+        <!-- JavaFX dependencies -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-base</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-graphics</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- JavaFX Windows natives -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
@@ -53,7 +76,7 @@
             <version>2.2.224</version>
         </dependency>
 
-        <!-- Apache POI (Excel support) -->
+        <!-- Apache POI -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -76,8 +99,6 @@
             <artifactId>log4j-core</artifactId>
             <version>${log4j.version}</version>
         </dependency>
-
-        <!-- (optionnel) Si tu utilises SLF4J ailleurs et veux le rediriger vers log4j -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-slf4j-impl</artifactId>
@@ -87,7 +108,7 @@
 
     <build>
         <plugins>
-            <!-- Plugin JavaFX -->
+            <!-- JavaFX Maven Plugin -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -101,7 +122,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Maven Compiler Plugin -->
+            <!-- Maven Compiler -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -112,29 +133,138 @@
                 </configuration>
             </plugin>
 
-            <!-- Maven Shade Plugin -->
+            <!-- ProGuard Maven Plugin -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.4.1</version>
+                <groupId>com.github.wvengen</groupId>
+                <artifactId>proguard-maven-plugin</artifactId>
+                <version>2.6.0</version>
                 <executions>
                     <execution>
+                        <id>obfuscate</id>
+                        <phase>verify</phase> <!-- S'exécute après la compilation du jar -->
+                        <goals>
+                            <goal>proguard</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!-- JAR à obfusquer -->
+                    <injar>${project.build.directory}/${project.build.finalName}.jar</injar>
+                    <outjar>${project.build.directory}/${project.build.finalName}-obfuscated.jar</outjar>
+                    <proguardVersion>7.2.2</proguardVersion>
+                    <options>
+                        <!-- Base directory -->
+                        <option>-basedir ${project.build.directory}</option>
+
+                        <!-- Garde la classe main -->
+                        <option>-keep public class dribblesoft.application.Main { public static void main(java.lang.String[]); }</option>
+                        <option>-keepclasseswithmembers public class * { public static void main(java.lang.String[]); }</option>
+                        <option>-keepclassmembers class dribblesoft.** { *; }</option>
+                        <option>-keepattributes Signature,RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations</option>
+                        <option>-keepattributes *Annotation*,EnclosingMethod,InnerClasses</option>
+
+                        <!-- Dépendances du projet -->
+                        <option>-libraryjars ${project.build.directory}/dependency/*</option>
+
+                        <!-- Classes à garder (librairies) -->
+                        <option>-keep class org.h2.** { *; }</option>
+                        <option>-keep class javafx.** { *; }</option>
+                        <option>-keep class com.sun.** { *; }</option>
+                        <option>-keep class impl.org.controlsfx.** { *; }</option>
+                        <option>-keep class org.controlsfx.** { *; }</option>
+                        <option>-keep class java.sql.** { *; }</option>
+                        <option>-keep class java.util.** { *; }</option>
+                        <option>-keep class java.lang.** { *; }</option>
+
+                        <!-- Ignorer les warnings liés au JDK et librairies -->
+                        <option>-dontwarn javafx.**</option>
+                        <option>-dontwarn com.sun.**</option>
+                        <option>-dontwarn javax.**</option>
+                        <option>-dontwarn org.h2.**</option>
+                        <option>-dontwarn org.controlsfx.**</option>
+                        <option>-dontwarn module-info</option>
+                        <option>-dontwarn java.**</option>
+                        <option>-ignorewarnings</option>
+
+                        <!-- Pour éviter les erreurs liées à l’optimisation -->
+                        <option>-dontoptimize</option>
+                    </options>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.guardsquare</groupId>
+                        <artifactId>proguard-base</artifactId>
+                        <version>7.2.2</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+
+
+            <!-- Maven JAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>dribblesoft.application.Main</mainClass>
+                            <addClasspath>true</addClasspath>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- Maven Dependency Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
                         <phase>package</phase>
                         <goals>
-                            <goal>shade</goal>
+                            <goal>copy-dependencies</goal>
                         </goals>
                         <configuration>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>dribblesoft.application.Main</mainClass>
-                                </transformer>
-                            </transformers>
-                            <shadedArtifactAttached>true</shadedArtifactAttached>
-                            <shadedClassifierName>shaded</shadedClassifierName>
+                            <outputDirectory>${project.build.directory}/dependency</outputDirectory>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
+
+            <!-- jpackage Maven Plugin -->
+            <plugin>
+                <groupId>org.panteleyev</groupId>
+                <artifactId>jpackage-maven-plugin</artifactId>
+                <version>1.6.6</version>
+                <configuration>
+                    <name>Horora</name>
+                    <appVersion>1.0.0</appVersion>
+                    <vendor>DribbleSoft</vendor>
+                    <input>${project.build.directory}/dependency</input>
+                    <destination>${project.build.directory}/installer</destination>
+                    <mainJar>${project.build.finalName}.jar</mainJar>
+                    <mainClass>dribblesoft.application.Main</mainClass>
+                    <javaOptions>
+                        <javaOption>-Xms128m</javaOption>
+                        <javaOption>-Xmx1g</javaOption>
+                    </javaOptions>
+                    <type>installer</type>
+                    <winMenu>true</winMenu>
+                    <winMenuGroup>DribbleSoft</winMenuGroup>
+                    <winPerUserInstall>false</winPerUserInstall>
+                    <winDirChooser>true</winDirChooser>
+                    <winShortcut>true</winShortcut>
+                    <winMenuGroup>DribbleSoft</winMenuGroup>
+                    <runtimeImage>${java.home}</runtimeImage>
+                </configuration>
+            </plugin>
+
         </plugins>
     </build>
 </project>

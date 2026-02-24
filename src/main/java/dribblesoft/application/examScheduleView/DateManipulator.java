@@ -10,73 +10,33 @@ import java.time.Month;
 public class DateManipulator {
     public static String jourDeLaSemaine(LocalDate date) {
         DayOfWeek day = date.getDayOfWeek();
-        switch (day) {
-            case MONDAY: {
-                return "LUNDI";
-            }
-            case TUESDAY: {
-                return "MARDI";
-            }
-            case WEDNESDAY: {
-                return "MERCREDI";
-            }
-            case THURSDAY: {
-                return "JEUDI";
-            }
-            case FRIDAY: {
-                return "VENDREDI";
-            }
-            case SATURDAY: {
-                return "SAMEDI";
-            }
-            case SUNDAY: {
-                return "DIMENSE";
-            }
-        }
-        return null;
+        return switch (day) {
+            case MONDAY -> "LUNDI";
+            case TUESDAY -> "MARDI";
+            case WEDNESDAY -> "MERCREDI";
+            case THURSDAY -> "JEUDI";
+            case FRIDAY -> "VENDREDI";
+            case SATURDAY -> "SAMEDI";
+            case SUNDAY -> "DIMENSE";
+        };
     }
 
     public static String month(LocalDate date) {
         Month month = date.getMonth();
-        switch (month) {
-            case JANUARY: {
-                return "JANVIER";
-            }
-            case FEBRUARY: {
-                return "FEVRIER";
-            }
-            case MARCH: {
-                return "MARS";
-            }
-            case APRIL: {
-                return "AVRIL";
-            }
-            case MAY: {
-                return "MAI";
-            }
-            case JUNE: {
-                return "JUIN";
-            }
-            case JULY: {
-                return "JUILLET";
-            }
-            case AUGUST: {
-                return "AOUT";
-            }
-            case SEPTEMBER: {
-                return "SEPTEMBRE";
-            }
-            case OCTOBER: {
-                return "OCTOBRE";
-            }
-            case NOVEMBER: {
-                return "NOVEMBRE";
-            }
-            case DECEMBER: {
-                return "DECEMBRE";
-            }
-        }
-        return null;
+        return switch (month) {
+            case JANUARY -> "JANVIER";
+            case FEBRUARY -> "FEVRIER";
+            case MARCH -> "MARS";
+            case APRIL -> "AVRIL";
+            case MAY -> "MAI";
+            case JUNE -> "JUIN";
+            case JULY -> "JUILLET";
+            case AUGUST -> "AOUT";
+            case SEPTEMBER -> "SEPTEMBRE";
+            case OCTOBER -> "OCTOBRE";
+            case NOVEMBER -> "NOVEMBRE";
+            case DECEMBER -> "DECEMBRE";
+        };
     }
 
     public static String formatJJMMAAAA(LocalDate date) {

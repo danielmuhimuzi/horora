@@ -31,12 +31,9 @@ extends TreeCell<BaseDataModel> {
             } else {
                 if (item instanceof Classe classe) {
                     try {
-                        Option op = (Option) FlyWeight.getFlyWeight(22).get(classe.getOption().getValeur());
+                        Option op = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
                         String text = String.valueOf(classe.getDegre().getValeur().chiffre()) + "e " + op.getAbreviation().getValeur();
-                        String ordre = classe.getOrdre().getValeur();
-                        if (ordre != null && !ordre.isEmpty()) {
-                            text = String.valueOf(text) + " " + ordre;
-                        }
+
                         this.setText(text);
                     }
                     catch (DatabaseAccessException e) {

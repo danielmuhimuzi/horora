@@ -4,6 +4,10 @@ import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireExamenClasse;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
+import dribblesoft.DatabaseAccess.RootAccess.DatabaseObjects;
+import dribblesoft.DatabaseAccess.RootAccess.Query;
+import dribblesoft.DatabaseAccess.RootAccess.QueryBuilderDirector;
+import dribblesoft.DatabaseAccess.RootAccess.QueryTypes;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.examScheduleView.DateManipulator;
 import dribblesoft.application.examScheduleView.ScheduleExam;
@@ -27,7 +31,6 @@ import javafx.stage.Screen;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -46,7 +49,6 @@ public class HECreationMoutureTab extends Tab {
     private final Label lDebutHorsSession;
     private final DatePicker dpDebut;
     private final DatePicker dpFin;
-    private final DatePicker dpDebutHorsSession;
     private final Label lBlocus;
     private final DatePicker dpBlocus;
     private final ListView<LocalDate> lvBlocus;
@@ -62,6 +64,7 @@ public class HECreationMoutureTab extends Tab {
 
     public HECreationMoutureTab(int num, boolean single, StructHorEx struct) {
         super("Mouture " + num);
+        Locale.setDefault(Locale.FRENCH);
         this.single = single;
         this.struct = struct;
         this.assigner = new HEAssignationMouture(this.struct);
@@ -79,7 +82,6 @@ public class HECreationMoutureTab extends Tab {
         this.lDebutHorsSession = new Label("Début des examens hors-sessions : ");
         this.dpDebut = new DatePicker();
         this.dpFin = new DatePicker();
-        this.dpDebutHorsSession = new DatePicker();
         this.lBlocus = new Label("Insérer un blocus : ");
         this.dpBlocus = new DatePicker();
         this.eraseBlocus = new MyButton("Annuler tous les blocus");
@@ -132,7 +134,6 @@ public class HECreationMoutureTab extends Tab {
         creationPane.add(dpFin, 1, 3);
 
         creationPane.add(lDebutHorsSession, 0, 4);
-        creationPane.add(dpDebutHorsSession, 1, 4);
 
         cbNbrExParJour.getItems().addAll(1, 2);
         cbNbrExParJour.getSelectionModel().select(Integer.valueOf(1));
@@ -193,14 +194,12 @@ public class HECreationMoutureTab extends Tab {
     private void configureDatePickers() {
         updateDayCellFactory(dpDebut, true);
         updateDayCellFactory(dpFin, true);
-        updateDayCellFactory(dpDebutHorsSession, true);
         updateDayCellFactory(dpBlocus, true);
 
         cbTypeSemaine.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
             boolean french = "Semaine française".equals(newV);
             updateDayCellFactory(dpDebut, french);
             updateDayCellFactory(dpFin, french);
-            updateDayCellFactory(dpDebutHorsSession, french);
             updateDayCellFactory(dpBlocus, french);
         });
     }
@@ -230,15 +229,6 @@ public class HECreationMoutureTab extends Tab {
         }
         if (dpFin.getValue() == null) {
             errorText.append("\nIl est obligatoire de sélectionner une date pour la fin des examens");
-            valid = false;
-        }
-        if (dpDebutHorsSession.getValue() == null) {
-            errorText.append("\nIl est obligatoire de sélectionner une date pour le début des examens hors-session");
-            valid = false;
-        }
-        if (dpDebutHorsSession.getValue() != null && dpDebut.getValue() != null &&
-                ChronoUnit.DAYS.between(dpDebutHorsSession.getValue(), dpDebut.getValue()) < 7) {
-            errorText.append("\nLes examens hors-session doivent commencer au moins une semaine avant le début de la session ordinaire.");
             valid = false;
         }
         if (dpDebut.getValue() != null && dpFin.getValue() != null &&
@@ -302,9 +292,18 @@ public class HECreationMoutureTab extends Tab {
         struct.setFin(Date.valueOf(dpFin.getValue()));
         struct.setNbrExParJour(cbNbrExParJour.getValue());
         struct.setSaturday("Semaine française".equals(cbTypeSemaine.getValue()));
-        System.out.println("Saturday : " + struct.getSaturday());
+    }
+
+    public void updateStruct() {
+        this.createStruct();
+
+        Query query = new Query();
+        query.setTableName(DatabaseObjects.BLOCUS);
+        query.setQueryType(QueryTypes.DELETE);
+        query.setWhereClause("WHERE OSSATURE = " + struct.getId() + " AND SESSSION = " + struct.getSession());
 
         try {
+            QueryBuilderDirector.execute(query);
             struct.update();
             for (LocalDate date : lvBlocus.getItems()) {
                 BlocusExamen blocus = new BlocusExamen();

@@ -33,6 +33,7 @@ extends BaseDataModel {
     private boolean sallesEx1s;
     private boolean sallesEx2s;
     private static ProgressionMonitor uniqueInstance;
+    private boolean activationCompleted;
 
     private ProgressionMonitor() throws DatabaseAccessException, TriggerException {
         this.select();
@@ -175,6 +176,7 @@ extends BaseDataModel {
         Data<Boolean> data;
         Query query = this.getQuery();
         query.setQueryType(3);
+
         if (this.ecole) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.ecole);
@@ -183,6 +185,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_ecole'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.options) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.options);
@@ -191,6 +194,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_options'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.classe) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.classe);
@@ -199,6 +203,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_classes'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.cours) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.cours);
@@ -207,6 +212,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_cours'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.eleves) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.eleves);
@@ -215,6 +221,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'enregistrement_eleves'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.profs) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.profs);
@@ -223,6 +230,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'enregistrement_enseignants'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireCours) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireCours);
@@ -231,6 +239,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_horaires_des_cours'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireEx1so) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireEx1so);
@@ -239,6 +248,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_horaire_ex_1s_so'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireEx1hs) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireEx1hs);
@@ -247,6 +257,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_horaire_ex_1s_hs'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireEx2so) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireEx2so);
@@ -255,6 +266,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_horaire_ex_2s_so'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireEx2hs) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireEx2hs);
@@ -263,6 +275,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_horaire_ex_2s_hs'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.assignPlaces1s) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.assignPlaces1s);
@@ -271,6 +284,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'assignation_place_ex_1s'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.assignPlaces2s) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.assignPlaces2s);
@@ -279,6 +293,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'assignation_place_ex_2s'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.sallesEx1s) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.sallesEx1s);
@@ -287,6 +302,7 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_salles_examens1s'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.sallesEx2s) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.sallesEx2s);
@@ -295,12 +311,22 @@ extends BaseDataModel {
             query.setWhereClause("WHERE attribut = 'creation_salles_examens2s'");
             QueryBuilderDirector.execute(query);
         }
+
         if (this.horaireExRatt) {
             query.eraseData();
             data = new Data<Boolean>("valeur", this.horaireExRatt);
             data.setUpdated();
             query.putData(data);
             query.setWhereClause("WHERE attribut = 'horaire_ex_ratt'");
+            QueryBuilderDirector.execute(query);
+        }
+
+        if (this.activationCompleted) {
+            query.eraseData();
+            data = new Data<Boolean>("valeur", this.activationCompleted);
+            data.setUpdated();
+            query.putData(data);
+            query.setWhereClause("WHERE attribut = 'av'");
             QueryBuilderDirector.execute(query);
         }
     }
@@ -372,8 +398,13 @@ extends BaseDataModel {
                     this.sallesEx2s = rs.getBoolean("valeur");
                     continue;
                 }
-                if (!rs.getString("attribut").equals("horaire_ex_ratt")) continue;
-                this.horaireExRatt = rs.getBoolean("valeur");
+                if (rs.getString("attribut").equals("horaire_ex_ratt")) {
+                    this.horaireExRatt = rs.getBoolean("valeur");
+                    continue;
+                }
+                if (rs.getString("attribut").equals("av")) {
+                    this.activationCompleted = rs.getBoolean("valeur");
+                }
             }
         }
         catch (SQLException e) {
@@ -397,5 +428,13 @@ extends BaseDataModel {
             uniqueInstance = new ProgressionMonitor();
         }
         return uniqueInstance;
+    }
+
+    public boolean isActivationCompleted() {
+        return activationCompleted;
+    }
+
+    public void setActivationCompleted(boolean activationCompleted) {
+        this.activationCompleted = activationCompleted;
     }
 }

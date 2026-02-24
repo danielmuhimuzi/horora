@@ -56,7 +56,7 @@ public class Banc extends HBox {
 		return nbrPlaces;
 	}
 	
-	public Place getplace(int numPlace) {
+	public Place getPlace(int numPlace) {
 		return this.places.get(numPlace);
 	}
 }

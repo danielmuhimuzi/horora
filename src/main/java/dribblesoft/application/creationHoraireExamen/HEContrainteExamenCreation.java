@@ -1,11 +1,11 @@
 package dribblesoft.application.creationHoraireExamen;
 
-import dribblesoft.DataRepresntation.DataModel.ContrainteExamen;
-import dribblesoft.DataRepresntation.DataModel.Cours;
+import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.myControls.InfoButton;
 import dribblesoft.application.myControls.MyLabel;
+import dribblesoft.flyWeight.FlyWeight;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.IntegerBinding;
 import javafx.beans.binding.ObjectBinding;
@@ -23,13 +23,16 @@ import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class HEContrainteExamenCreation extends TitledPane {
     private final Cours cours;
-    private final ContrainteExamen contrEx;
+    private final List<ContrainteExamen> contrList = new ArrayList<>();
 
     public HEContrainteExamenCreation(Cours cours) throws DatabaseAccessException, TriggerException {
         this.cours = cours;
-        this.contrEx = cours.getContrEx();
+        this.createContrList();
 
         String nom = cours.getNom().getValeur() + " (" + cours.getAbrege().getValeur() + ") ";
         this.setText(nom);
@@ -46,7 +49,7 @@ public class HEContrainteExamenCreation extends TitledPane {
         rbHorsS.setToggleGroup(tgStatutEx);
         rbOrdin.setToggleGroup(tgStatutEx);
 
-        switch (contrEx.getStatutEx().getValeur()) {
+        switch (contrList.get(0).getStatutEx().getValeur()) {
             case 1 -> rbNoEx.setSelected(true);
             case 2 -> rbOrdin.setSelected(true);
             case 3 -> rbHorsS.setSelected(true);
@@ -65,7 +68,7 @@ public class HEContrainteExamenCreation extends TitledPane {
         rbMajeur.setToggleGroup(tgImportance);
         rbMineur.setToggleGroup(tgImportance);
 
-        switch (contrEx.getImportance().getValeur()) {
+        switch (contrList.get(0).getImportance().getValeur()) {
             case BLOCUS -> rbBlocus.setSelected(true);
             case MAJEUR -> rbMajeur.setSelected(true);
             case MINEUR -> rbMineur.setSelected(true);
@@ -101,8 +104,17 @@ public class HEContrainteExamenCreation extends TitledPane {
                         .otherwise(ContrainteExamen.Importance.MINEUR));
         pImportance.bind(importanceBinding);
 
-        pStatusEx.addListener((obs, oldV, newV) -> contrEx.setStatutEx((Integer) newV));
-        pImportance.addListener((obs, oldV, newV) -> contrEx.setImportance(newV));
+        pStatusEx.addListener((obs, oldV, newV) -> {
+            for(ContrainteExamen contrEx : this.contrList){
+                contrEx.setStatutEx((Integer) newV);
+            }
+        });
+
+        pImportance.addListener((obs, oldV, newV) -> {
+            for(ContrainteExamen contrEx : this.contrList){
+                contrEx.setImportance(newV);
+            }
+        });
 
         GridPane content = new GridPane();
         content.setPadding(new Insets(25));
@@ -130,9 +142,30 @@ public class HEContrainteExamenCreation extends TitledPane {
         this.setContent(content);
 
         this.expandedProperty().addListener((obs, wasExpanded, isNowExpanded) -> {
-           this.contrEx.setStatutEx(pStatusEx.get());
-           this.contrEx.setImportance(pImportance.get());
+           for(ContrainteExamen contrEx : this.contrList) {
+               contrEx.setStatutEx(pStatusEx.get());
+               contrEx.setImportance(pImportance.get());
+           }
         });
+    }
+
+    private void createContrList() throws TriggerException, DatabaseAccessException {
+        Classe classe = (Classe) FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(cours.getClasse().getValeur());
+        Option option = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
+        Classe.Degre degre = classe.getDegre().getValeur();
+
+        for (BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.CLASSE).getForEach(option.getClasses())){
+            Classe cl = (Classe) base;
+            if (cl.getDegre().getValeur() == degre) {
+                for(BaseDataModel baseCours : FlyWeight.getFlyWeight(FlyWeight.COURS).getForEach(cl.getListeCours())){
+                    Cours c = (Cours) baseCours;
+                    if (cours.getNom().getValeur().equals(c.getNom().getValeur()) &&
+                            cours.getAbrege().getValeur().equals(c.getAbrege().getValeur())) {
+                        this.contrList.add(c.getContrEx());
+                    }
+                }
+            }
+        }
     }
 
     private ColumnConstraints createColumn(HPos hAlign, Priority hGrow) {
@@ -146,7 +179,7 @@ public class HEContrainteExamenCreation extends TitledPane {
         return cours;
     }
 
-    public ContrainteExamen getContrEx() {
-        return contrEx;
+    public List<ContrainteExamen> getContrList() {
+        return contrList;
     }
 }

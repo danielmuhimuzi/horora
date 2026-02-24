@@ -1,6 +1,7 @@
 package dribblesoft.application.menuDocuments;
 
 import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
+import dribblesoft.DataRepresntation.Utility.SessionExamen;
 import dribblesoft.DataRepresntation.horaireExamen.DayEx;
 import dribblesoft.DataRepresntation.horaireExamen.HEComponent;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireExamenProf;
@@ -24,10 +25,7 @@ import javafx.scene.text.TextFlow;
 
 import java.time.LocalDate;
 import java.time.format.TextStyle;
-import java.util.Collection;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class DateExamenLeftPane extends VBox {
@@ -100,17 +98,18 @@ public class DateExamenLeftPane extends VBox {
 
     private void populateDates() {
         try {
-            int flyWeightArg = (session == 1) ? 10 : (session == 2) ? 11 : 0;
+            int flyWeightArg = session == SessionExamen.PREMIER_SEMESTRE ? FlyWeight.HORAIRE_EX_PR_S1 : FlyWeight.HORAIRE_EX_PR_S2;
 
             Collection<BaseDataModel> profs = FlyWeight.getFlyWeight(flyWeightArg).getValues();
             Optional<BaseDataModel> any = profs.stream().findAny();
             if (any.isEmpty()) return;
 
             HoraireExamenProf horaire = (HoraireExamenProf) any.get();
+            horaire.selectStruct();
             horaire.buildKernel();
 
-            for (HEComponent comp : horaire.getKernel().getChildren().values()) {
-                DayEx day = (DayEx) comp;
+            for(List<HEComponent> listComponent : horaire.getKernel().getChildren().values()){
+                DayEx day = (DayEx) listComponent.get(0);
                 if (!day.isBlocus()) {
                     TreeItem<LocalDate> item = new TreeItem<>(day.getDate());
                     rootItem.getChildren().add(item);

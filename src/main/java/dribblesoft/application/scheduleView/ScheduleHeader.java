@@ -41,7 +41,8 @@ public class ScheduleHeader extends VBox {
         try {
             Option opt = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(cl.getOption().getValeur());
             this.owner = cl.getDegre().getValeur().chiffre() + "e ";
-            this.owner += opt.getNom().getValeur();
+            this.owner += opt.getNom().getValeur() + " ";
+            this.owner += cl.getOrdre().getValeur() != null ? cl.getOrdre().getValeur() : "";
         } catch (DatabaseAccessException dae) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
         } catch (TriggerException te) {
@@ -54,7 +55,7 @@ public class ScheduleHeader extends VBox {
     public ScheduleHeader(Prof pr) {
         this();
 
-        this.owner = pr.getNom().getValeur();
+        this.owner = pr.getNom().getValeur() + " " + pr.getPostNom().getValeur() + " " + pr.getPrenom().getValeur();
 
         this.createLabels();
     }

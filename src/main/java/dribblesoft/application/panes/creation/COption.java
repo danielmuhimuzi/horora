@@ -5,7 +5,6 @@ import dribblesoft.DataRepresntation.DataModel.Option;
 import dribblesoft.DataRepresntation.Utility.Paire;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
-import dribblesoft.DatabaseAccess.RootAccess.*;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
@@ -19,9 +18,8 @@ import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -68,6 +66,8 @@ public class COption extends GridPane {
     private boolean isNomValid;
     private boolean isAbregValid;
     private boolean isCycleValid;
+
+    private Stage owner;
 
     public COption() {
         try {
@@ -187,21 +187,8 @@ public class COption extends GridPane {
     }
 
     private void createClasses() {
-        int idOption = 0;
-
         try {
-            Query query = new Query();
-            query.setTableName(DatabaseObjects.OPTION);
-            query.setQueryType(QueryTypes.SELECT);
-            query.putData(new Data<Integer>("ID"));
-            query.setWhereClause("WHERE NOM = '" + this.nom.get() + "'");
-
-            QueryBuilderDirector.execute(query);
-
-            ResultSet rs = query.getResultatSet();
-
-            if(rs.next())
-                idOption = rs.getInt("ID");
+            int idOption = option.getId();
 
             if(this.premiere.get() > 1) {
                 char ordre = 'A';
@@ -274,8 +261,6 @@ public class COption extends GridPane {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
         } catch (TriggerException te) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-        } catch (SQLException e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
         }
     }
 
@@ -326,7 +311,6 @@ public class COption extends GridPane {
 
                     this.createClasses();
                     for(Classe cl : this.listClasses) {
-                        System.out.println("cl option : " + cl.getOption().getValeur());
                         cl.insert();
                     }
                 } catch (DatabaseAccessException dae) {
@@ -341,6 +325,8 @@ public class COption extends GridPane {
 
                 this.save.setDisable(true);
                 this.cancel.setDisable(true);
+
+                this.owner.close();
             }
         });
     }
@@ -363,6 +349,10 @@ public class COption extends GridPane {
             this.cbDeuxieme.setDisable(false);
             this.cbTroisieme.setDisable(false);
             this.cbQuatrieme.setDisable(false);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -457,5 +447,13 @@ public class COption extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

@@ -25,6 +25,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Modality;
@@ -79,10 +80,12 @@ public class EcolePane extends BorderPane {
         Stage dialog = new Stage();
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.initOwner(MainStage.getInstance());
+        dialog.setTitle("Enregistrement école");
+        dialog.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
         CEcole root = new CEcole();
+        root.setOwner(dialog);
         root.getSave().addEventHandler(ActionEvent.ACTION, event -> {
-            dialog.close();
             showEcoleDetails();
         });
         Scene scene = new Scene(root);
@@ -213,13 +216,12 @@ public class EcolePane extends BorderPane {
         Scene scene = new Scene(content, 800, 600);
         Stage stage = new Stage();
         stage.setTitle("Modification de l'école");
+        stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
+        content.setOwner(stage);
         stage.setScene(scene);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setResizable(false);
-        content.getSave().addEventHandler(ActionEvent.ACTION, event -> {
-            stage.close();
-            getInstance().showEcoleDetails();
-        });
+        getInstance().showEcoleDetails();
         stage.showAndWait();
     }
 

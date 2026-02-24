@@ -12,7 +12,7 @@ public class SalleGraphic extends VBox{
 
     public SalleGraphic(SalleExamen salle) {
 		super();
-		this.setAlignment(Pos.CENTER);
+		this.setAlignment(Pos.TOP_CENTER);
 		this.setSpacing(20);
 		this.setPadding(new Insets(20, 30, 20, 30));
 		this.createBackground();

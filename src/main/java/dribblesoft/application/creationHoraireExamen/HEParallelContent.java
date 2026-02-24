@@ -34,9 +34,6 @@ public class HEParallelContent extends TabPane {
                 properties.add(tct.wasLastTCSaved());
         }
 
-        System.out.println("last saved properties : ");
-        System.out.println(properties);
-
         this.saved = properties.get(0).and(properties.get(1)).and(properties.get(2).and(properties.get(3)));
     }
 

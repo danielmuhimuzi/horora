@@ -20,11 +20,14 @@ public class HSLancementHoraire extends VBox {
         this.setBackground(new Background(new BackgroundFill[] { Backgrounds.get(2) }));
 
         Label avertissement = new Label(
-                "Le processus de génération de l'horaire de surveillance des examens va démarrer.\n\n" +
-                        "Veuillez vous assurer que toutes les salles et surveillants ont été correctement configurés.\n" +
-                        "L'ordinateur doit être alimenté électriquement pour éviter toute interruption.\n\n" +
-                        "Attention : cette opération remplacera tout horaire de surveillance existant.\n" +
-                        "La durée du traitement peut varier en fonction du nombre de surveillants et de salles."
+                """
+                        Le processus de génération de l'horaire de surveillance des examens va démarrer.
+                        
+                        Veuillez vous assurer que toutes les salles et surveillants ont été correctement configurés.
+                        L'ordinateur doit être alimenté électriquement pour éviter toute interruption.
+                        
+                        Attention : cette opération remplacera tout horaire de surveillance existant.
+                        La durée du traitement peut varier en fonction du nombre de surveillants et de salles."""
         );
         avertissement.setWrapText(true);
         avertissement.setStyle("-fx-font-size: 16px;");

@@ -26,6 +26,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 import java.util.ArrayList;
 
@@ -55,6 +56,8 @@ public class CClasse extends GridPane {
     private boolean isDegreValid;
 
     private ArrayList<Classe> listClasses;
+
+    private Stage owner;
 
     public CClasse() {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
@@ -118,6 +121,18 @@ public class CClasse extends GridPane {
                     setText(item.getNom().getValeur() + " (" + item.getAbreviation().getValeur() + ")");
                 } else {
                     setText(null);
+                }
+            }
+        });
+
+        cbOption.setButtonCell(new ListCell<>(){
+            @Override
+            protected void updateItem(Option item, boolean empty) {
+                super.updateItem(item, empty);
+                if (!empty && item != null) {
+                    setText(item.getNom().getValeur() + " (" + item.getAbreviation().getValeur() + ")");
+                } else {
+                    setText("Sélectionner une option");
                 }
             }
         });
@@ -256,6 +271,7 @@ public class CClasse extends GridPane {
             wDegre.setVisible(false);
             save.setDisable(true);
             cancel.setDisable(true);
+            owner.close();
         });
     }
 
@@ -268,6 +284,10 @@ public class CClasse extends GridPane {
             cbOption.setDisable(false);
             cbDegre.setDisable(false);
             cbNbrCl.setDisable(false);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -315,6 +335,14 @@ public class CClasse extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }
 

@@ -1,33 +1,30 @@
 package dribblesoft.application.stages;
 
+import dribblesoft.DatabaseAccess.RootAccess.HororaConnection;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert.HororaErrorType;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
 import dribblesoft.application.utilities.Backgrounds;
 import dribblesoft.application.utilities.Fonts;
-import dribblesoft.DatabaseAccess.RootAccess.HororaConnection;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 public class ConfirmationResetAnneeStage extends Stage {
 
     public ConfirmationResetAnneeStage() {
         setTitle("Nouvelle année scolaire");
+        this.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
         initModality(Modality.APPLICATION_MODAL);
 
         VBox root = new VBox(20);
@@ -64,19 +61,11 @@ public class ConfirmationResetAnneeStage extends Stage {
 
         MyButton btnConfirm = new MyButton("Continuer");
         btnConfirm.setOnAction(e -> {
-            try (Connection con = HororaConnection.getConnectionInstance().getConnection();
-                 Statement stmt = con.createStatement()) {
-
-                String script = Files.readString(Path.of("data/clean_school_year.sql"));
-                for (String sql : script.split(";")) {
-                    if (!sql.trim().isEmpty()) {
-                        stmt.execute(sql.trim());
-                    }
-                }
-
+            try {
+                // Use the cleanSchoolYear method from HororaConnection
+                HororaConnection.getConnectionInstance().cleanSchoolYear();
                 close();
-
-            } catch (SQLException | IOException ex) {
+            } catch (SQLException ex) {
                 HororaErrorAlert.showError(HororaErrorType.GENERIC, ex);
             }
         });

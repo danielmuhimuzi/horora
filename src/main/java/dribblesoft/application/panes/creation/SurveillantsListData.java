@@ -13,20 +13,17 @@ public class SurveillantsListData {
 
     private final Surveillant surv;
     private final BooleanProperty checkBoxState;
-    private final BooleanProperty checkBoxEnabledState;
     private final IntegerProperty id;
 
     public SurveillantsListData(Surveillant surv) throws DatabaseAccessException, TriggerException {
         this.surv = surv;
         this.checkBoxState = new SimpleBooleanProperty(true);
-        this.checkBoxEnabledState = new SimpleBooleanProperty(true);
         this.id = new SimpleIntegerProperty(0);
     }
 
     public SurveillantsListData(Prof prof) throws DatabaseAccessException, TriggerException {
         this.surv = new Surveillant(prof);
         this.checkBoxState = new SimpleBooleanProperty(true);
-        this.checkBoxEnabledState = new SimpleBooleanProperty(false);
         this.id = new SimpleIntegerProperty(0);
     }
 
@@ -36,10 +33,6 @@ public class SurveillantsListData {
 
     public BooleanProperty checkBoxStateProperty() {
         return this.checkBoxState;
-    }
-
-    public BooleanProperty checkBoxEnabledStateProperty() {
-        return this.checkBoxEnabledState;
     }
 
     public IntegerProperty idProperty() {

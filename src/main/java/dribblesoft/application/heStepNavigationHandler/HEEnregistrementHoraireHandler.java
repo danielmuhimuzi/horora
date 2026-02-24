@@ -24,10 +24,10 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.creationHoraireExamen.HEBilanExecution;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.hcStepsNavigationHandler.HCStepsNavigationHandler;
-import dribblesoft.horaireExamenAlgorithm.basics.HEACours;
-import dribblesoft.horaireExamenAlgorithm.heavyComponents.HEAClasse;
-import dribblesoft.horaireExamenAlgorithm.heavyComponents.HEAClassesSet;
-import dribblesoft.horaireExamenAlgorithm.utility.HEAConverter;
+import dribblesoft.application.stages.HoraireExamenConceptionStage;
+import dribblesoft.flyWeight.FlyWeight;
+import dribblesoft.horaireExamenAlgorithms.HEACourse;
+import dribblesoft.horaireExamenAlgorithms.HEADirector;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
@@ -39,6 +39,9 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Effect;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
+
+import static dribblesoft.DataRepresntation.Utility.SessionExamen.PREMIER_SEMESTRE;
+import static dribblesoft.DataRepresntation.Utility.SessionExamen.SECOND_SEMESTRE;
 
 public class HEEnregistrementHoraireHandler
 extends HCStepsNavigationHandler {
@@ -75,21 +78,32 @@ extends HCStepsNavigationHandler {
         rotate.play();
         this.progress.setVisible(true);
         try {
-            for (HEAClasse classe : HEAClassesSet.getInstance(this.session).getClassesMap().values()) {
-                for (HEACours cours : classe.getListCours()) {
-                    if (cours.getECours().getStatutEx() != 2) continue;
-                    HoraireExamenData data = HEAConverter.convertToHoraireExamenData(cours, this.session);
-                    try {
-                        data.insert();
-                    }
-                    catch (DatabaseAccessException e) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.INSERT, e.getSource());
-                    }
-                    catch (TriggerException e) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
-                    }
-                }
+            HEADirector director = switch (session){
+                case PREMIER_SEMESTRE -> HoraireExamenConceptionStage.getInstanceS1().getDirector();
+                case SECOND_SEMESTRE -> HoraireExamenConceptionStage.getInstanceS2().getDirector();
+                default -> null;
+            };
+
+            assert director != null;
+            for (HEACourse course : director.getCourseSet().getAllCourses()) {
+                HoraireExamenData data = director.getConversionHandler().convertCourse(course);
+                data.insert();
             }
+
+            int flClasse = switch (session){
+                case PREMIER_SEMESTRE -> FlyWeight.HORAIRE_EX_CL_S1;
+                case SECOND_SEMESTRE -> FlyWeight.HORAIRE_EX_CL_S2;
+                default -> throw new IllegalArgumentException("Session not recognized");
+            };
+
+            int flTeacher = switch (session){
+                case PREMIER_SEMESTRE -> FlyWeight.HORAIRE_EX_PR_S1;
+                case SECOND_SEMESTRE -> FlyWeight.HORAIRE_EX_PR_S2;
+                default -> throw new IllegalArgumentException("Session not recognized");
+            };
+
+            FlyWeight.getFlyWeight(flClasse).refresh();
+            FlyWeight.getFlyWeight(flTeacher).refresh();
         }
         catch (DatabaseAccessException e) {
             Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource()));

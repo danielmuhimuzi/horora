@@ -13,7 +13,6 @@ import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
 import dribblesoft.flyWeight.FlyWeight;
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.beans.property.SimpleListProperty;
 import javafx.beans.value.WritableStringValue;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -198,8 +197,6 @@ public class TableViewContainer extends VBox {
     }
 
     private void createCancelButton() {
-        this.cancel.disableProperty().bind(new SimpleListProperty<>(this.table.getItems()).emptyProperty());
-
         this.cancel.addEventHandler(ActionEvent.ACTION, event -> {
             try {
                 this.ctrCl.delete();

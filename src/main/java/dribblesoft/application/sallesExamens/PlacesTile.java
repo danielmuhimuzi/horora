@@ -57,7 +57,7 @@ public class PlacesTile extends TilePane {
 	
 	public void populate(SalleExamenData eleve) {
 		if(eleve != null) {
-			Place place = this.rangees.get(eleve.getNumRangee()).get(eleve.getNumBanc()).getplace(eleve.getNumPlace());
+			Place place = this.rangees.get(eleve.getNumRangee()).get(eleve.getNumBanc()).getPlace(eleve.getNumPlace());
 			place.setData(eleve);
 			place.populate();
 		}

@@ -1,9 +1,6 @@
 package dribblesoft.application.scheduleView;
 
-import dribblesoft.DataRepresntation.DataModel.Classe;
-import dribblesoft.DataRepresntation.DataModel.Cours;
-import dribblesoft.DataRepresntation.DataModel.Option;
-import dribblesoft.DataRepresntation.DataModel.Prof;
+import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DataRepresntation.Horaire_Cours.HCours;
 import dribblesoft.DataRepresntation.Horaire_Cours.HoraireCours;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
@@ -17,6 +14,7 @@ import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
@@ -24,6 +22,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Screen;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class ScheduleCell extends Pane {
@@ -87,27 +87,48 @@ public class ScheduleCell extends Pane {
         if(hCours != null)
             try {
                 Cours cours = (Cours) FlyWeight.getFlyWeight(FlyWeight.COURS).get(hCours.getCours());
+                ContrainteClasse ctrCl = (ContrainteClasse) FlyWeight.getFlyWeight(FlyWeight.TRONC_COMMUN).get(hCours.getCours());
+                List<Integer> listClasses = new ArrayList<>();
+
+                if(ctrCl == null){
+                    listClasses.add(hCours.getClasse());
+                } else {
+                    listClasses.addAll(ctrCl.getListClasse());
+                }
+
                 String coursName = cours.getAbrege().getValeur();
+                StringBuilder classeName = new StringBuilder();
 
-                Classe classe = (Classe)FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(hCours.getClasse());
-                Option opt = (Option)FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
-                int dg = classe.getDegre().getValeur().chiffre();
-                String ordre = classe.getOrdre().getValeur();
-                String classeName = "";
+                for(int i = 0; i < listClasses.size(); i++) {
+                    Classe classe = (Classe) FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(listClasses.get(i));
+                    Option opt = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
+                    int dg = classe.getDegre().getValeur().chiffre();
+                    String ordre = classe.getOrdre().getValeur();
 
-                if(ordre == null | Objects.equals(ordre, ""))
-                    classeName += dg + opt.getAbreviation().getValeur();
-                else classeName += dg + opt.getAbreviation().getValeur() + " " + ordre;
+                    if (ordre == null | Objects.equals(ordre, ""))
+                        classeName.append(dg).append(opt.getAbreviation().getValeur());
+                    else classeName.append(dg).append(opt.getAbreviation().getValeur()).append(" ").append(ordre);
 
-                Prof prof = (Prof)FlyWeight.getFlyWeight(FlyWeight.PROF).get(hCours.getProf());
-                String profName = prof.getPrenom().getValeur();
+                    if(i+1 < listClasses.size()){
+                        classeName.append(", ");
+                    }
+                }
+
+                Label lClasse = new Label(classeName.toString());
+                lClasse.setAlignment(Pos.BASELINE_CENTER);
+                lClasse.setEllipsisString("...");
+                lClasse.setTextOverrun(OverrunStyle.CENTER_ELLIPSIS);
+                lClasse.setStyle("-fx-font-style: italic; -fx-font-size: 70%;");
 
                 Label lCours = new Label(coursName);
                 lCours.setAlignment(Pos.BASELINE_CENTER);
-                Label lClasse  = new Label(classeName);
-                lClasse.setAlignment(Pos.BASELINE_CENTER);
+
+                Prof prof = (Prof) FlyWeight.getFlyWeight(FlyWeight.PROF).get(hCours.getProf());
+                String profName = prof.getPrenom().getValeur();
+
                 Label lProf = new Label(profName);
                 lProf.setAlignment(Pos.BASELINE_CENTER);
+                lProf.setStyle("-fx-font-style: italic; -fx-font-size: 75%;");
 
                 if(type == HoraireCours.TYPE_CLASSE) {
                     this.container.getChildren().addAll(lCours, lProf);

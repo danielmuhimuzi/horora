@@ -15,35 +15,48 @@ import dribblesoft.DataRepresntation.DataModel.Cours;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
+import dribblesoft.application.stages.HoraireConceptionStage;
+import dribblesoft.application.utilities.ProcessingOverlay;
 import dribblesoft.flyWeight.FlyWeight;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 
 public class HCStep8SaveHandler
 implements EventHandler<ActionEvent> {
     public void handle(ActionEvent event) {
+        // Créer et afficher l'overlay de traitement
+        ProcessingOverlay overlay = new ProcessingOverlay();
+        overlay.initOwner(HoraireConceptionStage.getInstance());
+        overlay.show("Sauvegarde des attributions de cours...");
+
+        // Exécuter la sauvegarde directement dans le thread JavaFX Application
+        try {
+            for (BaseDataModel base : FlyWeight.getFlyWeight(1).getValues()) {
+                Cours cours = (Cours) base;
                 try {
-                    for (BaseDataModel base : FlyWeight.getFlyWeight(1).getValues()) {
-                        Cours cours = (Cours) base;
-                        try {
-                            cours.update();
-                        } catch (DatabaseAccessException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, e.getSource());
-                        } catch (TriggerException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
-                        }
-                        try {
-                            Thread.sleep(10L);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            break;
-                        }
-                    }
+                    cours.update();
                 } catch (DatabaseAccessException e) {
-                    Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource()));
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, e.getSource());
                 } catch (TriggerException e) {
-                    Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e));
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
                 }
+
+                // Utilisation d'un court délai pour permettre à l'UI de rester responsive
+                try {
+                    Thread.sleep(10L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        } catch (DatabaseAccessException e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
+        } catch (TriggerException e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+        } finally {
+            // Fermer l'overlay
+            overlay.hide();
+            overlay.close();
+        }
     }
 }

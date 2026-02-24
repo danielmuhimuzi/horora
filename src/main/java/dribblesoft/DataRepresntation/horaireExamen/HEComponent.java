@@ -1,12 +1,14 @@
 package dribblesoft.DataRepresntation.horaireExamen;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TreeMap;
 
 public abstract class HEComponent implements Comparable<HEComponent> {
     private boolean disponibility;
     private boolean full = false;
     private HEComponent parent;
-    private TreeMap<Integer, HEComponent> children = new TreeMap<>();
+    private TreeMap<Integer, List<HEComponent>> children = new TreeMap<>();
     private int indice;
     private int session;
 
@@ -40,7 +42,7 @@ public abstract class HEComponent implements Comparable<HEComponent> {
         this.parent = parent;
     }
 
-    public TreeMap<Integer, HEComponent> getChildren() {
+    public TreeMap<Integer, List<HEComponent>> getChildren() {
         return this.children;
     }
 
@@ -54,7 +56,8 @@ public abstract class HEComponent implements Comparable<HEComponent> {
 
     public void addChild(HEComponent child) {
         child.setSession(this.session);
-        this.children.put(child.getIndice(), child);
+        List<HEComponent> compList = this.children.computeIfAbsent(child.getIndice(), k -> new ArrayList<>());
+        compList.add(child);
     }
 
     @Override

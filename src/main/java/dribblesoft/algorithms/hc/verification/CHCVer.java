@@ -38,7 +38,7 @@ public class CHCVer {
         this.hc.getKernel().acceptVisit(visitor);
         int nH = visitor.getVolumeHoraire();
 
-        if (cH != nH) {
+        if (cH > nH) {
             throw new CHCVerExc(this.classe.getId(), cH, nH);
         }
     }

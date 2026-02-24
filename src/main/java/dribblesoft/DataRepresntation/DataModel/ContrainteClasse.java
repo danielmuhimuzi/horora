@@ -11,19 +11,19 @@ import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Objects;
+import java.util.*;
 
 public class ContrainteClasse extends BaseDataModel {
 
     private Field<TypeContrCl> typeContrCl;
     private final ArrayList<Cours_Classe> chaineContr;
     private ArrayList<Integer> lCl;
+    private final Map<Integer, Integer> coursClasseMap;
 
     public ContrainteClasse(TypeContrCl typeContrCl) throws DatabaseAccessException, TriggerException {
         this.typeContrCl = new Field<>("TYPE_CONTRAINTE", typeContrCl);
         this.chaineContr = new ArrayList<>();
+        this.coursClasseMap = new HashMap<>();
         this.lCl = new ArrayList<>();
     }
 
@@ -60,6 +60,10 @@ public class ContrainteClasse extends BaseDataModel {
                 this.setId(rs.getInt("ID"));
                 this.chaineContr.add(new Cours_Classe(rs.getInt("cours"), rs.getInt("classe")));
                 this.lCl.add(rs.getInt("classe"));
+            }
+
+            for(Cours_Classe cc : this.chaineContr){
+                this.coursClasseMap.put(cc.getClasse().getValeur(), cc.getCours().getValeur());
             }
         } catch (SQLException e) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
@@ -163,6 +167,10 @@ public class ContrainteClasse extends BaseDataModel {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
         }
         return null;
+    }
+
+    public Map<Integer, Integer> getCoursClasseMap() {
+        return coursClasseMap;
     }
 
     private static class Cours_Classe {

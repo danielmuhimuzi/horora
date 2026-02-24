@@ -205,6 +205,7 @@ public class SurveillanceExamenConceptionStage extends Stage {
         step.setUseDefaultButtons(true);
         step.getEventFilters().add(new HSNbrSurveillantsFilter(content.getSurveillantsListProf()));
         step.getEventHandlers().add(new HSInsertionSurveillantsHandler(content.getSurveillantsListProf(), session));
+        step.getEventHandlers().add(new HSGoToNextStepHandler(session));
         steps.put(3, step);
     }
 

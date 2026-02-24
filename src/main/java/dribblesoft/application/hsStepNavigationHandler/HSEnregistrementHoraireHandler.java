@@ -19,6 +19,7 @@ package dribblesoft.application.hsStepNavigationHandler;
 
 
 import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
+import dribblesoft.DataRepresntation.Utility.SessionExamen;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireSurvExSalle;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
@@ -70,18 +71,10 @@ extends HCStepsNavigationHandler {
         rotate.setCycleCount(-1);
         rotate.setInterpolator(Interpolator.LINEAR);
         rotate.play();
-        int flyWeightArg = 0;
-        if (this.session == 1) {
-            flyWeightArg = 13;
-        } else if (this.session == 2) {
-            flyWeightArg = 14;
-        }
-        int flyWeightArg1 = 0;
-        if (this.session == 1) {
-            flyWeightArg1 = 15;
-        } else if (this.session == 2) {
-            flyWeightArg1 = 16;
-        }
+
+        int flyWeightArg = this.session == SessionExamen.PREMIER_SEMESTRE ? FlyWeight.HORAIRE_EX_SURV_SALLE1 : FlyWeight.HORAIRE_EX_SURV_SALLE2;
+        int flyWeightArg1 = this.session == SessionExamen.PREMIER_SEMESTRE ? FlyWeight.HORAIRE_EX_SURV_SURV1 : FlyWeight.HORAIRE_EX_SURV_SURV2;
+
         try {
             for (BaseDataModel base : FlyWeight.getFlyWeight(flyWeightArg).getValues()) {
                 HoraireSurvExSalle horaire = (HoraireSurvExSalle)base;

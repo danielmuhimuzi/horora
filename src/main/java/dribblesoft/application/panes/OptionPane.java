@@ -19,6 +19,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -39,7 +40,7 @@ public class OptionPane extends SplitPane {
     private ListView<Classe> lvClasses;
     private TreeItem<Option> root;
     private final BorderPane rightPane;
-    private static OptionPane instance;
+    //private static OptionPane instance;
 
     public OptionPane() {
         setDividerPositions(0.3);
@@ -237,39 +238,45 @@ public class OptionPane extends SplitPane {
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.initOwner(MainStage.getInstance());
         COption root = new COption();
+        root.setOwner(dialog);
         root.getSave().addEventHandler(ActionEvent.ACTION, event -> {
-            dialog.close();
             refreshTree();
         });
         Scene scene = new Scene(root);
         dialog.setScene(scene);
         dialog.setTitle("Créer une option");
+        dialog.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
         dialog.setWidth(800);
         dialog.setHeight(600);
         dialog.centerOnScreen();
         dialog.showAndWait();
     }
 
-    private static void openUpdateDialog(Option option) {
-        MOption content = new MOption(option);
-        Scene scene = new Scene(content, 800, 600);
+    private void openUpdateDialog(Option option) {
         Stage stage = new Stage();
         stage.setTitle("Modification de l'option");
+        stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
+        MOption content = new MOption(option);
+        content.setOwner(stage);
+        Scene scene = new Scene(content, 800, 600);
         stage.setScene(scene);
         content.getSave().addEventHandler(ActionEvent.ACTION, event -> {
             stage.close();
-            instance.updateDetails(option);
+            this.updateDetails(option);
         });
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setResizable(false);
         stage.showAndWait();
     }
 
-    private static void openDeleteDialog(Option option) {
+    private void openDeleteDialog(Option option) {
         VBox box = new VBox(20);
         box.setPadding(new Insets(20));
         box.setAlignment(Pos.CENTER);
         box.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
+
+        Label deleteTitle = new Label("Supprimer l'option");
+        deleteTitle.setFont(Fonts.getFont(Fonts.MAIN_TITLE));
 
         Label warning = new Label("""
             Supprimer cette option entraînera :
@@ -290,11 +297,12 @@ public class OptionPane extends SplitPane {
         HBox buttons = new HBox(20, btnDelete, btnCancel);
         buttons.setAlignment(Pos.CENTER);
 
-        box.getChildren().addAll(warning, buttons);
+        box.getChildren().addAll(deleteTitle ,warning, buttons);
 
         Scene scene = new Scene(box, 800, 600);
         Stage stage = new Stage();
         stage.setTitle("Suppression de l'option");
+        stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
         stage.setScene(scene);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setResizable(false);
@@ -306,7 +314,7 @@ public class OptionPane extends SplitPane {
                 FlyWeight.getFlyWeight(FlyWeight.CLASSE).refresh();
                 FlyWeight.getFlyWeight(FlyWeight.COURS);
                 stage.close();
-                instance.updateDetails(null);
+                this.updateDetails(null);
             } catch (DatabaseAccessException e) {
                 HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
             } catch (TriggerException e) {
@@ -343,10 +351,10 @@ public class OptionPane extends SplitPane {
         }
     }
 
-    public static OptionPane getInstance() {
+    /*public static OptionPane getInstance() {
         if (instance == null) {
             instance = new OptionPane();
         }
         return instance;
-    }
+    }*/
 }

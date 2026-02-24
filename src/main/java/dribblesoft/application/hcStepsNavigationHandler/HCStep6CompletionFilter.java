@@ -34,7 +34,7 @@ extends HCStepsNavigationHandler {
         if (!this.content.getPages().isEmpty()) {
             this.content.setPageCount(this.content.getPages().size());
             this.content.setCurrentPageIndex(0);
-            ErrorDialog error = new ErrorDialog("Contraintes horaires non valides", "Certaines classes ont des volumes horaires incoh\u00e9rents", "Il existe encore des classes pour lesquelles le volume horaire des cours n'est pas conforme au nombre d'heures disponibles \u00e0 l'horaire. Veuillez ajuster les contraintes avant de poursuivre.");
+            ErrorDialog error = new ErrorDialog("Contraintes horaires non valides", "Certaines classes ont des volumes horaires incohérents", "Il existe encore des classes pour lesquelles le volume horaire des cours n'est pas conforme au nombre d'heures disponibles à l'horaire. Veuillez ajuster les contraintes avant de poursuivre.");
             error.showAndWait();
             event.consume();
         }

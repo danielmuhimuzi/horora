@@ -33,8 +33,11 @@ public class MainStage extends Stage {
     private static MainStage instance;
     private final BorderPane root = new BorderPane();
     private final CustomMenuBar menuBar = new CustomMenuBar();
+    public final HomePane homePane;
 
-    private MainStage() {
+    public MainStage() {
+        this.homePane = new HomePane();
+
         this.setOnCloseRequest(event -> {
             try {
                 HororaConnection.getConnectionInstance().shutdownDatabase();
@@ -54,7 +57,7 @@ public class MainStage extends Stage {
             }
         });
 
-        this.setCenter(HomePane.getInstance());
+        this.setCenter(homePane);
 
         Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
         Scene scene = new Scene(this.root, screenBounds.getWidth(), screenBounds.getHeight());
@@ -73,7 +76,7 @@ public class MainStage extends Stage {
                 if (i == accueilIndex) {
                     node.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> {
                         this.setLeft(null);
-                        this.setCenter(HomePane.getInstance());
+                        this.setCenter(homePane);
                         event.consume();
                     });
                     break;

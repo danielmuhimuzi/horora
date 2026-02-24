@@ -23,6 +23,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 public class MOption extends GridPane {
     private Label lTitle;
@@ -48,6 +49,8 @@ public class MOption extends GridPane {
     private boolean isCycleValid;
 
     private final Option option;
+
+    private Stage owner;
 
     public MOption(Option option) {
         this.option = option;
@@ -149,6 +152,8 @@ public class MOption extends GridPane {
 
             save.setDisable(true);
             cancel.setDisable(true);
+
+            this.owner.close();
         });
     }
 
@@ -158,6 +163,10 @@ public class MOption extends GridPane {
             tfNom.setText(option.getNom().getValeur());
             tfAbreg.setText(option.getAbreviation().getValeur());
             cbCycle.getSelectionModel().select(option.getCycle().getValeur());
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -206,5 +215,13 @@ public class MOption extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

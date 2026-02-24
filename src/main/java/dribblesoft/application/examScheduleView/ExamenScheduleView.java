@@ -104,6 +104,6 @@ public class ExamenScheduleView extends VBox implements HororaPrintable {
 
     @Override
     public PageOrientation getPreferredPageOrientation() {
-        return PageOrientation.LANDSCAPE;
+        return PageOrientation.PORTRAIT;
     }
 }

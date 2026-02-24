@@ -23,12 +23,10 @@ import dribblesoft.DataRepresntation.DataModel.SalleExamen;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
-import dribblesoft.application.dialogBoxes.SaveMessageDialog;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
 import dribblesoft.application.myControls.WarningLabel;
 import dribblesoft.application.sallesExamens.SalleGraphic;
-import dribblesoft.application.stages.MainStage;
 import dribblesoft.application.utilities.Backgrounds;
 import dribblesoft.flyWeight.FlyWeight;
 import javafx.beans.property.IntegerProperty;
@@ -119,7 +117,7 @@ public class CSalleExamen extends ScrollPane {
 
     private void createListView() {
         lvClasse = new ListView<>();
-        lvClasse.setPrefHeight(100);
+        lvClasse.setMinHeight(120);
         try {
             lvClasse.getItems().add(new Classe());
 
@@ -227,9 +225,6 @@ public class CSalleExamen extends ScrollPane {
                 } catch (TriggerException te) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
                 }
-
-                SaveMessageDialog dialog = new SaveMessageDialog(MainStage.getInstance());
-                dialog.show();
 
                 wNom.setVisible(false);
                 wAbreviation.setVisible(false);

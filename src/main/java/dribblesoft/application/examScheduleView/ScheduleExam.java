@@ -18,6 +18,7 @@ import javafx.geometry.Pos;
 import javafx.scene.layout.TilePane;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.TreeMap;
 
 public class ScheduleExam
@@ -31,7 +32,7 @@ extends TilePane {
         this.type = horaire.getType();
         this.data = new TreeMap<>();
         this.setPrefColumns(6);
-        this.setPrefColumns(2);
+        this.setPrefRows(2);
         this.setHgap(0.0);
         this.setVgap(3.0);
         this.setAlignment(Pos.CENTER);
@@ -48,8 +49,19 @@ extends TilePane {
         catch (TriggerException e) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
         }
-        for (HEComponent dayComp : this.horaire.getKernel().getChildren().values()) {
-            DayEx day = (DayEx)dayComp;
+        for (List<HEComponent> comp : this.horaire.getKernel().getChildren().values()) {
+            DayEx day = (DayEx) comp.get(0);
+
+            boolean isEmpty = true;
+            for(int i = 1; i <= horaire.getStruct().getNbrExParJour(); i++){
+                if(!day.getChildren().get(i).isEmpty())
+                    isEmpty = false;
+            }
+
+            if(isEmpty) {
+                continue; // Skip empty days
+            }
+
             ExScColumn column = null;
             if (!day.isBlocus()) {
                 column = new ExScColumn(day, this.type);

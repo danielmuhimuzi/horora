@@ -19,6 +19,8 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.text.TextFlow;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class HEContrainteExamenCreationLeft extends VBox {
@@ -72,8 +74,21 @@ public class HEContrainteExamenCreationLeft extends VBox {
     private void createClasseItems(TreeItem<BaseDataModel> optionItem) {
         Option option = (Option) optionItem.getValue();
         try {
+            // Use a map to track classes by degree - will only keep one class per degree
+            Map<Classe.Degre, Classe> classesByDegree = new HashMap<>();
+
             for (BaseDataModel base : FlyWeight.getFlyWeight(2).getForEach(option.getClasses())) {
                 Classe classe = (Classe) base;
+                Classe.Degre degree = classe.getDegre().getValeur();
+
+                // Only add this class if we haven't seen this degree before
+                if (!classesByDegree.containsKey(degree)) {
+                    classesByDegree.put(degree, classe);
+                }
+            }
+
+            // Add only the filtered classes to the tree
+            for (Classe classe : classesByDegree.values()) {
                 TreeItem<BaseDataModel> classeItem = new TreeItem<>(classe);
                 optionItem.getChildren().add(classeItem);
             }

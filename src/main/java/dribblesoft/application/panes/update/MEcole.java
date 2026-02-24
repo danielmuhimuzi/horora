@@ -18,6 +18,7 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.stage.Stage;
 
 public class MEcole extends GridPane {
 
@@ -40,6 +41,8 @@ public class MEcole extends GridPane {
     private boolean isAnneeScolaireValid;
     private boolean isProvinceValid;
     private boolean isVilleValid;
+
+    private Stage owner;
 
     public MEcole() {
         super();
@@ -168,6 +171,8 @@ public class MEcole extends GridPane {
         } catch (TriggerException te) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
         }
+
+        this.owner.close();
     }
 
     private void validateData() {
@@ -179,5 +184,13 @@ public class MEcole extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

@@ -1,9 +1,9 @@
 package dribblesoft.application.tabulation;
 
 import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
-import dribblesoft.DataRepresntation.DataModel.Option;
 import dribblesoft.DataRepresntation.DataModel.Classe;
 import dribblesoft.DataRepresntation.DataModel.Eleve;
+import dribblesoft.DataRepresntation.DataModel.Option;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;

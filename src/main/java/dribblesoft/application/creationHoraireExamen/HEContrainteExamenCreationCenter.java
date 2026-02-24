@@ -11,6 +11,7 @@ import dribblesoft.flyWeight.FlyWeight;
 import javafx.scene.control.Accordion;
 import javafx.scene.control.TitledPane;
 
+import java.util.List;
 import java.util.Objects;
 
 public class HEContrainteExamenCreationCenter extends Accordion {
@@ -61,16 +62,19 @@ public class HEContrainteExamenCreationCenter extends Accordion {
         try {
             HEContrainteExamenCreation hePane = (HEContrainteExamenCreation) pane;
             Cours cours = hePane.getCours();
-            ContrainteExamen contrEx = hePane.getContrEx();
-            contrEx.update();
+            List<ContrainteExamen> contrList = hePane.getContrList();
+
+            for(ContrainteExamen contrEx : contrList) {
+                contrEx.update();
+            }
 
             ContrainteClasse parallele = (ContrainteClasse) FlyWeight.getFlyWeight(7).get(cours.getId());
             if (parallele != null) {
                 for (int idCours : parallele.getListCours()) {
                     Cours coursBis = (Cours) FlyWeight.getFlyWeight(1).get(idCours);
                     ContrainteExamen contrExBis = coursBis.getContrEx();
-                    contrExBis.setImportance(contrEx.getImportance().getValeur());
-                    contrExBis.setStatutEx(contrEx.getStatutEx().getValeur());
+                    contrExBis.setImportance(contrList.get(0).getImportance().getValeur());
+                    contrExBis.setStatutEx(contrList.get(0).getStatutEx().getValeur());
                     contrExBis.update();
                 }
             }

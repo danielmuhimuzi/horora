@@ -4,6 +4,7 @@ import dribblesoft.application.creationHoraireCours.*;
 import dribblesoft.application.hcStepsNavigationHandler.*;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.utilities.Backgrounds;
+import dribblesoft.horaireCoursAlgorithms.HCADirector;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -34,7 +35,7 @@ public class HoraireConceptionStage extends Stage {
     private final Label title = new Label();
     private final HBox buttonBox;
     private StepConfig lastStepShown;
-    private final StepExecutionBarrier barrier = new StepExecutionBarrier();
+    private HCADirector hcADirector;
 
     private HoraireConceptionStage() {
         this.setTitle("Conception de l'horaire des cours");
@@ -190,11 +191,7 @@ public class HoraireConceptionStage extends Stage {
         step.setToShow(true);
         step.getEventFilters().add(new HCStructInDataBaseFilter(content));
         step.getEventHandlers().add(e -> {
-            if (content.isUsingExistingStructs()) {
-                steps.get(4).setToShow(false);
-            } else {
-                steps.get(4).setToShow(true);
-            }
+            steps.get(4).setToShow(!content.isUsingExistingStructs());
         });
         step.getEventHandlers().add(e -> {
             if (!content.isUsingExistingStructs()) {
@@ -212,10 +209,10 @@ public class HoraireConceptionStage extends Stage {
         StepConfig step = new StepConfig(content);
         step.setTitle("Étape 4 : Création des moutures");
         step.setToShow(true);
-        step.getEventFilters().add(new HCMoutureAssignmentFilter());
-        step.getEventHandlers().add(new GoToNextStepHandler());
+        step.getEventFilters().add(new HCMoutureAssignmentFilter()); // Initialisation de HCADirector
         step.getEventHandlers().add(new HCUpdateClassesStructHandler());
         step.getEventHandlers().add(new HCCreateProfStructHandler(content));
+        step.getEventHandlers().add(new GoToNextStepHandler());
         steps.put(4, step);
     }
 
@@ -225,6 +222,7 @@ public class HoraireConceptionStage extends Stage {
         StepConfig step = new StepConfig(content);
         step.setTitle("Étape 5 : Indisponibilités des classes");
         step.setToShow(true);
+        step.getEventHandlers().add(new HCInsertIndIndispoClass(content));
         step.getEventHandlers().add(e -> {
             HCVerificationClasseContent nextContent = (HCVerificationClasseContent) steps.get(6).getContent();
             if (!nextContent.needToStart()) {
@@ -253,6 +251,7 @@ public class HoraireConceptionStage extends Stage {
         StepConfig step = new StepConfig(content);
         step.setTitle("Étape 7 : Indisponibilités des enseignants");
         step.setToShow(true);
+        step.getEventHandlers().add(new HCInsertIndispoProf(content));
         step.getEventHandlers().add(new GoToNextStepHandler());
         steps.put(7, step);
     }
@@ -271,8 +270,8 @@ public class HoraireConceptionStage extends Stage {
                 steps.get(9).setToShow(true);
             }
         });
-        step.getEventHandlers().add(new GoToNextStepHandler());
         step.getEventHandlers().add(new HCStep8SaveHandler());
+        step.getEventHandlers().add(new GoToNextStepHandler());
         steps.put(8, step);
     }
 
@@ -292,6 +291,7 @@ public class HoraireConceptionStage extends Stage {
         step.setUseDefaultButtons(false);
         step.setCustomButton(btnDemarrer);
         step.getEventHandlers().add(e -> btnDemarrer.setDisable(true));
+        step.getEventHandlers().add(new HCInitAlgorithmDirectorHandler());
         step.getEventHandlers().add(new HCStepLaunchScheduleHandler(content));
         steps.put(10, step);
     }
@@ -304,6 +304,9 @@ public class HoraireConceptionStage extends Stage {
         step.setCustomButton(btnTerminer);
         step.getEventHandlers().add(e -> btnTerminer.setDisable(true));
         step.getEventHandlers().add(new HCEnregistrementHoraireHandler(content));
+        step.getEventHandlers().add(event -> {
+           close();
+        });
         steps.put(11, step);
     }
 
@@ -312,8 +315,12 @@ public class HoraireConceptionStage extends Stage {
         instance = null;
     }
 
-    public StepExecutionBarrier getStepBarrier() {
-        return barrier;
+    public HCADirector getHCADirector() {
+        return hcADirector;
+    }
+
+    public void setHCADirector(HCADirector director) {
+        this.hcADirector = director;
     }
 
     public static class ConditionalEventHandler implements EventHandler<ActionEvent> {

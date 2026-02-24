@@ -32,6 +32,7 @@ public abstract class HoraireCours extends BaseDataModel {
         buildStruct();
         buildKernel();
         setIndisponibility();
+        select();
     }
 
     @Override

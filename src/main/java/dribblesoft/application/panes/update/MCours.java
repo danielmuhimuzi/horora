@@ -1,12 +1,16 @@
 package dribblesoft.application.panes.update;
 
+import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
+import dribblesoft.DataRepresntation.DataModel.Classe;
 import dribblesoft.DataRepresntation.DataModel.Cours;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.WarningLabel;
+import dribblesoft.application.tabulation.ListCoursParClasse;
 import dribblesoft.application.utilities.Backgrounds;
+import dribblesoft.flyWeight.FlyWeight;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.HPos;
@@ -16,9 +20,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MCours extends GridPane {
     private final Cours cours;
+    private final List<Cours> listCourses = new ArrayList<>();
 
     private Label lTitle;
     private Label lNom;
@@ -40,11 +49,16 @@ public class MCours extends GridPane {
     private StringProperty pNom;
     private StringProperty pAbreg;
 
-    public MCours(Cours cours) {
+    private Stage owner;
+    private final ListCoursParClasse tabCourse;
+
+    public MCours(Cours cours, ListCoursParClasse tabCourse) {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
         this.setPadding(new Insets(0, 0, 0, 200));
 
+        this.tabCourse = tabCourse;
         this.cours = cours;
+        this.selectCourses();
         createLabels();
         createTextFields();
         createWarningLabels();
@@ -52,6 +66,36 @@ public class MCours extends GridPane {
         saveButton();
         cancelButton();
         layoutNodes();
+    }
+
+    private void selectCourses() {
+        try {
+            Classe classe = (Classe) FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(cours.getClasse().getValeur());
+            int option = classe.getOption().getValeur();
+            Classe.Degre degre = classe.getDegre().getValeur();
+
+            for(BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.CLASSE).getValues()){
+                Classe cl = (Classe) base;
+
+                if(cl.getOption().getValeur() == option && cl.getDegre().getValeur() == degre) {
+                    for (BaseDataModel baseCours : FlyWeight.getFlyWeight(FlyWeight.COURS).getValues()) {
+                        Cours c = (Cours) baseCours;
+
+                        if (c.getClasse().getValeur().equals(cl.getId()) &&
+                                c.getNom().getValeur().equals(this.cours.getNom().getValeur()) &&
+                                    c.getAbrege().getValeur().equals(this.cours.getAbrege().getValeur())) {
+                            listCourses.add(c);
+                        }
+                    }
+                }
+            }
+        } catch (DatabaseAccessException dae) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
+            return;
+        } catch (TriggerException te) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+            return;
+        }
     }
 
     private void createLabels() {
@@ -75,6 +119,10 @@ public class MCours extends GridPane {
         this.pAbreg = new SimpleStringProperty();
         this.pNom.bind(this.tfNom.textProperty());
         this.pAbreg.bind(this.tfAbreg.textProperty());
+    }
+
+    public void updateTabCourse() {
+        this.tabCourse.refresh();
     }
 
     private void computeDataValidity() {
@@ -104,20 +152,26 @@ public class MCours extends GridPane {
             tfNom.setEditable(false);
             tfAbreg.setEditable(false);
 
-            cours.setNom(pNom.get());
-            cours.setAbrege(pAbreg.get());
-            try {
-                cours.update();
-            } catch (DatabaseAccessException dae) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, dae.getSource());
-                return;
-            } catch (TriggerException te) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-                return;
+            for(Cours c : listCourses) {
+                c.setNom(pNom.get());
+                c.setAbrege(pAbreg.get());
+
+                try {
+                    c.update();
+                } catch (DatabaseAccessException dae) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, dae.getSource());
+                    return;
+                } catch (TriggerException te) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+                    return;
+                }
             }
 
             save.setDisable(true);
             cancel.setDisable(true);
+            this.updateTabCourse();
+
+            this.owner.close();
         });
     }
 
@@ -128,6 +182,10 @@ public class MCours extends GridPane {
             tfAbreg.setText(cours.getAbrege().getValeur());
             tfNom.setEditable(true);
             tfAbreg.setEditable(true);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -164,5 +222,13 @@ public class MCours extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

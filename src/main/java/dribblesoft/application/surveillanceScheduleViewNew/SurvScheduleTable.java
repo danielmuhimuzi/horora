@@ -22,10 +22,12 @@ import javafx.scene.paint.Color;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class SurvScheduleTable extends GridPane {
     private static final int CELL_WIDTH = 27;
     private static final int CELL_HEIGHT = 7;
+    private static final Logger LOGGER = Logger.getLogger(SurvScheduleTable.class.getName());
 
     public SurvScheduleTable(int session) {
         this.setAlignment(Pos.CENTER);
@@ -54,29 +56,46 @@ public class SurvScheduleTable extends GridPane {
                 this.add(headerCell, col + 1, 0);
             }
 
-            // Build rows
             for (int row = 0; row < surveillants.size(); row++) {
                 Surveillant surv = surveillants.get(row);
+                String surveillantName = shortName(surv);
+                int surveillantId = surv.getId();
 
-                VBoxCell nameCell = new VBoxCell(shortName(surv), null, true, false, true);
+                // Ajouter la cellule avec le nom du surveillant
+                VBoxCell nameCell = new VBoxCell(surveillantName, null, true, false, true);
                 this.add(nameCell, 0, row + 1);
 
-                HoraireSurvExSurveillant horaireSurv = findSurvHoraire(horairesSurv, surv.getId());
+                // Récupérer l'horaire du surveillant
+                int flyWeightArg = (session == SessionExamen.PREMIER_SEMESTRE) ? FlyWeight.HORAIRE_EX_SURV_SURV1 : FlyWeight.HORAIRE_EX_SURV_SURV2;
+                HoraireSurvExSurveillant horaireSurv = (HoraireSurvExSurveillant) FlyWeight.getFlyWeight(flyWeightArg).get(surv.getId());
 
+                if (horaireSurv == null) {
+                    // Ajouter des cellules vides pour toutes les dates
+                    for (int col = 0; col < dates.size(); col++) {
+                        LocalDate date = dates.get(col);
+                        VBoxCell emptyCell = new VBoxCell("", null, false, false, false);
+                        this.add(emptyCell, col + 1, row + 1);
+                    }
+                    continue; // Passer au surveillant suivant
+                }
+
+                // Parcourir les dates et ajouter les cellules avec les salles correspondantes
                 for (int col = 0; col < dates.size(); col++) {
                     LocalDate date = dates.get(col);
                     String salleName = "";
 
-                    if (horaireSurv != null) {
-                        Integer salleId = horaireSurv.getData().get(date);
-                        if (salleId != null) {
-                            SalleExamen salle = (SalleExamen) FlyWeight.getFlyWeight(FlyWeight.SALLE_EX).get(salleId);
-                            if (salle != null) {
-                                salleName = salle.getNom();
-                            }
+                    // Récupérer l'ID de la salle pour cette date
+                    Integer salleId = horaireSurv.getData().get(date);
+
+                    if (salleId != null) {
+                        // Récupérer l'objet salle à partir de l'ID
+                        SalleExamen salle = (SalleExamen) FlyWeight.getFlyWeight(FlyWeight.SALLE_EX).get(salleId);
+                        if (salle != null) {
+                            salleName = salle.getNom();
                         }
                     }
 
+                    // Créer et ajouter la cellule
                     VBoxCell salleCell = new VBoxCell(salleName, null, false, false, false);
                     this.add(salleCell, col + 1, row + 1);
                 }
@@ -119,14 +138,16 @@ public class SurvScheduleTable extends GridPane {
 
     private List<LocalDate> getExamDates(HoraireExamenProf structure) {
         return structure.getKernel().getChildren().values().stream()
-                .map(comp -> (DayEx) comp)
+                .map(comp -> (ArrayList<?>) comp)  // Cast en ArrayList
+                .filter(list -> !list.isEmpty())   // Vérifie que la liste n'est pas vide
+                .map(list -> (DayEx) list.get(0))  // Récupère le premier élément (DayEx)
                 .filter(day -> !day.isBlocus())
                 .map(DayEx::getDate)
                 .toList();
     }
 
-    private HoraireSurvExSurveillant findSurvHoraire(List<HoraireSurvExSurveillant> horaires, int idSurv) {
-        return horaires.stream().filter(h -> h.getId() == idSurv).findFirst().orElse(null);
+    private HoraireSurvExSurveillant findSurvHoraire(List<HoraireSurvExSurveillant> horairesSurv, int idSurv) {
+        return horairesSurv.stream().filter(h -> h.getId() == idSurv).findFirst().orElse(null);
     }
 
     private String shortName(Surveillant surv) {

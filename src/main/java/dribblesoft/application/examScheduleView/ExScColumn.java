@@ -8,6 +8,7 @@
 package dribblesoft.application.examScheduleView;
 
 
+import dribblesoft.DataRepresntation.DataModel.HoraireExamenData;
 import dribblesoft.DataRepresntation.horaireExamen.CellEx;
 import dribblesoft.DataRepresntation.horaireExamen.DayEx;
 import dribblesoft.DataRepresntation.horaireExamen.HEComponent;
@@ -17,6 +18,7 @@ import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ExScColumn
 extends VBox {
@@ -37,15 +39,34 @@ extends VBox {
     public void populate() {
         try {
             if (this.day.getChildren().size() > 1) {
-                ArrayList<HEComponent> list = new ArrayList<HEComponent>(this.day.getChildren().values());
-                CellEx first = (CellEx)list.get(0);
-                CellEx last = (CellEx)list.get(1);
-                this.cell1.populate(first.toHorExData());
-                this.cell2.populate(last.toHorExData());
+                ArrayList<List<HEComponent>> list = new ArrayList<>(this.day.getChildren().values());
+
+                List<HoraireExamenData> data1 = new ArrayList<>();
+                List<HoraireExamenData> data2 = new ArrayList<>();
+
+                for (HEComponent comp : list.get(0)) {
+                    CellEx first = (CellEx) comp;
+                    data1.add(first.toHorExData());
+                }
+
+                for (HEComponent comp : list.get(1)) {
+                    CellEx last = (CellEx) comp;
+                    data2.add(last.toHorExData());
+                }
+
+                this.cell1.populate(data1);
+                this.cell2.populate(data2);
             } else if (this.day.getChildren().size() == 1) {
-                ArrayList<HEComponent> list = new ArrayList<HEComponent>(this.day.getChildren().values());
-                CellEx first = (CellEx)list.get(0);
-                this.cell1.populate(first.toHorExData());
+                ArrayList<List<HEComponent>> list = new ArrayList<>(this.day.getChildren().values());
+
+                List<HoraireExamenData> data = new ArrayList<>();
+
+                for (HEComponent comp : list.get(0)) {
+                    CellEx cell = (CellEx) comp;
+                    data.add(cell.toHorExData());
+                }
+
+                this.cell1.populate(data);
             }
         }
         catch (DatabaseAccessException e) {

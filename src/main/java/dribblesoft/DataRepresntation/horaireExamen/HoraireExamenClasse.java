@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.List;
 
 public class HoraireExamenClasse extends HoraireExamen {
     private int indice;
@@ -39,6 +40,7 @@ public class HoraireExamenClasse extends HoraireExamen {
 
     @Override
     public void buildKernel() throws DatabaseAccessException, TriggerException {
+        this.getKernel().getChildren().clear();
         Date debut = this.getStruct().getDebut();
         Date fin = this.getStruct().getFin();
 
@@ -71,25 +73,27 @@ public class HoraireExamenClasse extends HoraireExamen {
             day.setDisponibility(false);
         }
 
-        for (int i = 1; i <= this.getStruct().getNbrExParJour(); i++) {
-            CellEx cell = new CellEx(i);
-            cell.setParent(day);
-            day.addChild(cell);
-        }
-
         if (day.isDisponibility()) {
+            for (int i = 1; i <= this.getStruct().getNbrExParJour(); i++) {
+                CellEx cell = new CellEx(i);
+                cell.setParent(day);
+                day.addChild(cell);
+            }
+
             this.getKernel().addChild(day);
         }
     }
 
     @Override
     public void insert() throws DatabaseAccessException, TriggerException {
-        for (HEComponent comp : this.getKernel().getChildren().values()) {
-            DayEx day = (DayEx) comp;
+        for (List<HEComponent> comp : this.getKernel().getChildren().values()) {
+            DayEx day = (DayEx) comp.get(0);
             if (day.isDisponibility() && !day.isBlocus()) {
-                for (HEComponent comp2 : day.getChildren().values()) {
-                    CellEx cell = (CellEx) comp2;
-                    cell.toHorExData().insert();
+                for (List<HEComponent> compCellList : day.getChildren().values()) {
+                    for(HEComponent comp2 : compCellList) {
+                        CellEx cell = (CellEx) comp2;
+                        cell.toHorExData().insert();
+                    }
                 }
             }
         }
@@ -102,19 +106,21 @@ public class HoraireExamenClasse extends HoraireExamen {
 
     @Override
     public void select() throws DatabaseAccessException, TriggerException {
-        for (HEComponent comp : this.getKernel().getChildren().values()) {
-            DayEx day = (DayEx) comp;
+        for (List<HEComponent> comp : this.getKernel().getChildren().values()) {
+            DayEx day = (DayEx) comp.get(0);
             if (day.isDisponibility() && !day.isBlocus()) {
-                for (HEComponent comp2 : day.getChildren().values()) {
-                    CellEx cell = (CellEx) comp2;
-                    HoraireExamenData data = new HoraireExamenData();
-                    data.setClasse(this.getId());
-                    data.setJour(Date.valueOf(day.getDate()));
-                    data.setIndice(cell.getIndice());
-                    data.setSession(this.getSession());
-                    data.setType(HoraireExamenData.TYPE_CL);
-                    data.select();
-                    cell.populate(data);
+                for (List<HEComponent> compCellList : day.getChildren().values()) {
+                    for(HEComponent comp2 : compCellList) {
+                        CellEx cell = (CellEx) comp2;
+                        HoraireExamenData data = new HoraireExamenData();
+                        data.setClasse(this.getId());
+                        data.setJour(Date.valueOf(day.getDate()));
+                        data.setIndice(cell.getIndice());
+                        data.setSession(this.getSession());
+                        data.setType(HoraireExamenData.TYPE_CL);
+                        data.select();
+                        cell.populate(data);
+                    }
                 }
             }
         }

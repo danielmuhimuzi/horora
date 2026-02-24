@@ -19,5 +19,4 @@ public class HoraireProf extends HoraireCours {
         // TODO Auto-generated method stub
 
     }
-
 }

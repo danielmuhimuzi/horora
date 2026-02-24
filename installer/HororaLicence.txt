@@ -1,0 +1,50 @@
+LICENCE HORORA
+
+=====================
+
+Copyright (c) 2025 DribbleSoft. Tous droits réservés.
+
+CONDITIONS D'UTILISATION ET DE DISTRIBUTION
+
+Le présent logiciel "Horora" et les fichiers de documentation associés (le "Logiciel") sont protégés par le droit d'auteur. L'utilisateur se voit accorder une licence pour utiliser le Logiciel conformément aux conditions suivantes:
+
+1. UTILISATION AUTORISÉE
+
+L'utilisateur est autorisé à installer et utiliser le Logiciel sur un nombre raisonnable d'appareils.
+
+2. RESTRICTIONS
+
+Il est interdit à l'utilisateur de:
+a) Copier, modifier, adapter ou transformer le Logiciel
+b) Décompiler, désassembler ou tenter d'extraire le code source du Logiciel
+c) Distribuer, vendre, louer ou sous-licencier le Logiciel sans autorisation écrite préalable
+d) Supprimer ou modifier les mentions de droit d'auteur ou marques figurant dans le Logiciel
+
+3. PROPRIÉTÉ
+
+Tous les droits, titres et intérêts relatifs au Logiciel, y compris tous les droits de propriété intellectuelle, restent la propriété exclusive de DribbleSoft.
+
+4. GARANTIE LIMITÉE
+
+Le Logiciel est fourni "tel quel", sans garantie d'aucune sorte, expresse ou implicite.
+
+5. LIMITATION DE RESPONSABILITÉ
+
+En aucun cas DribbleSoft ne pourra être tenu responsable des dommages directs, indirects, accessoires, spéciaux ou consécutifs résultant de l'utilisation ou de l'impossibilité d'utiliser le Logiciel.
+
+DribbleSoft décline spécifiquement toute responsabilité en cas d'échec si l'utilisateur contraint l'algorithme au-delà de ses limites.
+
+6. SUPPORT ET RÉINSTALLATION
+
+En cas de perte soudaine du Logiciel ou des données par un client abonné, DribbleSoft s'engage à envoyer un agent pour réinstaller le Logiciel.
+Le client n'aura pas à payer à nouveau la licence du Logiciel. Seuls les frais liés au déplacement et à l’intervention de l’agent seront à la charge du client.
+
+7. RÉSILIATION
+
+Cette licence est valable jusqu'à sa résiliation. Elle sera automatiquement résiliée sans préavis si l'utilisateur ne se conforme pas à l'une de ses conditions.
+
+8. DROIT APPLICABLE
+
+La présente licence est régie par les lois en vigueur dans votre pays de résidence.
+
+Pour toute question concernant cette licence, veuillez contacter: +243 970 553 075

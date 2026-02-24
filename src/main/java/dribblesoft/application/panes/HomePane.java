@@ -26,15 +26,15 @@ import javafx.scene.paint.Color;
 import java.util.Objects;
 
 public class HomePane extends HBox {
-    private static HomePane instance;
+    //private static HomePane instance;
 
     private final Parent ecolePane = EcolePane.getInstance();
-    private final Parent optionPane = OptionPane.getInstance();
-    private final Parent classesPane = ClassePane.getInstance();
-    private final Parent enseignantsPane = ProfPane.getInstance();
+    private final Parent optionPane = new OptionPane();
+    private final Parent classesPane = new ClassePane();
+    private final Parent enseignantsPane = new ProfPane();
     private final Parent contactsPane = ContactPane.getInstance();
 
-    private HomePane() {
+    public HomePane() {
         this.setAlignment(Pos.CENTER);
         this.setSpacing(60);
         this.setPadding(new Insets(70));
@@ -50,12 +50,12 @@ public class HomePane extends HBox {
         );
     }
 
-    public static HomePane getInstance() {
+    /*public static HomePane getInstance() {
         if (instance == null) {
             instance = new HomePane();
         }
         return instance;
-    }
+    }*/
 
     private MyButton createMyTileButton(String label, String iconPath, CenterPanes center) {
         Image icon = new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath)));
@@ -79,70 +79,65 @@ public class HomePane extends HBox {
                     }
                     break;
                 case OPTION_PANE:
-                    if (optionPane != null) {
-                        try {
-                            if(!ProgressionMonitor.get().isEcoleReady()){
-                                new ErrorDialog("Erreur Ecole",
-                                        "L'école n'a pas encore été enregistrée.",
-                                        "Veuillez enregistrer l'école avant de consulter les options.").showAndWait();
-                                event.consume();
-                                return;
-                            }
-                        } catch (DatabaseAccessException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
-                            return;
-                        } catch (TriggerException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                    try {
+                        if (!ProgressionMonitor.get().isEcoleReady()) {
+                            new ErrorDialog("Erreur Ecole",
+                                    "L'école n'a pas encore été enregistrée.",
+                                    "Veuillez enregistrer l'école avant de consulter les options.").showAndWait();
+                            event.consume();
                             return;
                         }
-
-                        MainStage.getInstance().setCenter(optionPane);
-                        MainStage.getInstance().setLeft(null);
+                    } catch (DatabaseAccessException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
+                        return;
+                    } catch (TriggerException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                        return;
                     }
+
+                    MainStage.getInstance().setCenter(optionPane);
+                    MainStage.getInstance().setLeft(null);
                     break;
                 case CLASSE_PANE:
-                    if (classesPane != null) {
-                        try {
-                            if(FlyWeight.getFlyWeight(FlyWeight.OPTION).getValues().isEmpty()){
-                                new ErrorDialog("Erreur option",
-                                        "Aucune option n'a encore été enregistrée.",
-                                        "Veuillez enregistrer les options avant de consulter les classes.").showAndWait();
-                                event.consume();
-                                return;
-                            }
-                        } catch (DatabaseAccessException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
-                            return;
-                        } catch (TriggerException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                    try {
+                        if (FlyWeight.getFlyWeight(FlyWeight.OPTION).getValues().size() < 2) {
+                            new ErrorDialog("Erreur option",
+                                    "Aucune option n'a encore été enregistrée.",
+                                    "Veuillez enregistrer les options avant de consulter les classes.").showAndWait();
+                            event.consume();
                             return;
                         }
 
+                        ((ClassePane) classesPane).getLeftPane().refresh();
                         MainStage.getInstance().setCenter(classesPane);
                         MainStage.getInstance().setLeft(null);
+                    } catch (DatabaseAccessException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
+                        return;
+                    } catch (TriggerException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                        return;
                     }
                     break;
                 case ENSEIGNANTS_PANE:
-                    if (enseignantsPane != null) {
-                        try {
-                            if(!ProgressionMonitor.get().isEcoleReady()){
-                                new ErrorDialog("Erreur Ecole",
-                                        "L'école n'a pas encore été enregistrée.",
-                                        "Veuillez enregistrer l'école avant de consulter les enseignants.").showAndWait();
-                                event.consume();
-                                return;
-                            }
-                        } catch (DatabaseAccessException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
-                            return;
-                        } catch (TriggerException e) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                    try {
+                        if (!ProgressionMonitor.get().isEcoleReady()) {
+                            new ErrorDialog("Erreur Ecole",
+                                    "L'école n'a pas encore été enregistrée.",
+                                    "Veuillez enregistrer l'école avant de consulter les enseignants.").showAndWait();
+                            event.consume();
                             return;
                         }
-
-                        MainStage.getInstance().setCenter((Node) enseignantsPane);
-                        MainStage.getInstance().setLeft(null);
+                    } catch (DatabaseAccessException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
+                        return;
+                    } catch (TriggerException e) {
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                        return;
                     }
+
+                    MainStage.getInstance().setCenter((Node) enseignantsPane);
+                    MainStage.getInstance().setLeft(null);
                     break;
                 case CONTACT_PANE:
                     if (contactsPane != null) {

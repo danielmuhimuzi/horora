@@ -3,9 +3,13 @@ package dribblesoft.application.sallesExamens;
 import dribblesoft.DataRepresntation.DataModel.SalleExamen;
 import dribblesoft.DataRepresntation.DataModel.SalleExamenData;
 import dribblesoft.DataRepresntation.horaireExamen.AssignationPlacesSalle;
+import dribblesoft.application.printing.HororaPrintable;
 import javafx.beans.property.DoubleProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.print.PageOrientation;
+import javafx.print.Paper;
+import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
@@ -14,13 +18,18 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 
-public class SalleGraphicView extends ScrollPane {
+public class SalleGraphicView extends ScrollPane implements HororaPrintable {
 	private final VBox content;
     private final SalleGraphic graphic;
 	
 	private final double dpi;
+
+	private Paper paper;
+	private PageOrientation pageOrientation;
 	
 	public SalleGraphicView(SalleExamen salle) {
 		this.dpi = Screen.getPrimary().getDpi();
@@ -70,6 +79,9 @@ public class SalleGraphicView extends ScrollPane {
 		
 		this.content.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
 		this.content.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+
+		this.paper = Paper.A4;
+		this.pageOrientation = PageOrientation.PORTRAIT;
 	}
 	
 	private void useA4FormatLanscape() {
@@ -81,6 +93,9 @@ public class SalleGraphicView extends ScrollPane {
 		
 		this.content.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
 		this.content.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+
+		this.paper = Paper.A4;
+		this.pageOrientation = PageOrientation.LANDSCAPE;
 	}
 	
 	private void useA3FormatPortait() {
@@ -92,6 +107,9 @@ public class SalleGraphicView extends ScrollPane {
 		
 		this.content.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
 		this.content.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+
+		this.paper = Paper.A3;
+		this.pageOrientation = PageOrientation.PORTRAIT;
 	}
 	
 	private void useA3FormatLanscape() {
@@ -103,10 +121,28 @@ public class SalleGraphicView extends ScrollPane {
 		
 		this.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
 		this.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+
+		this.paper = Paper.A3;
+		this.pageOrientation = PageOrientation.LANDSCAPE;
 	}
 	
 	public void setPrefViewPort(DoubleProperty height, DoubleProperty width) {
 		this.prefViewportHeightProperty().bind(height);
 		this.prefViewportWidthProperty().bind(width);
+	}
+
+	@Override
+	public List<Node> getPages() {
+		return Collections.singletonList(this);
+	}
+
+	@Override
+	public Paper getPreferredPaperFormat() {
+		return paper;
+	}
+
+	@Override
+	public PageOrientation getPreferredPageOrientation() {
+		return pageOrientation;
 	}
 }

@@ -123,25 +123,32 @@ public class GestionCopiesExS1 extends VBox {
                     return;
                 }
 
-                DateExamenLeftPane leftPane = new DateExamenLeftPane(date -> {
-                    DistributionPerDate view = new DistributionPerDate(date, session);
-                    view.setPadding(new Insets(20));
-                    view.setFitToWidth(true);
-                    view.setFitToHeight(true);
-                    view.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
-                    MainStage.getInstance().setCenter(view);
-                }, session);
-
-                leftPane.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
-                leftPane.setMaxWidth(MainStage.getInstance().getWidth() * 0.25);
+                DateExamenLeftPane leftPane = getDateExamenLeftPane();
                 MainStage.getInstance().setLeft(leftPane);
 
             } catch (DatabaseAccessException e) {
                 HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
             } catch (TriggerException e) {
                 HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+            } catch (Exception e) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
             }
         });
+    }
+
+    private DateExamenLeftPane getDateExamenLeftPane() {
+        DateExamenLeftPane leftPane = new DateExamenLeftPane(date -> {
+            DistributionPerDate view = new DistributionPerDate(date, session);
+            view.setPadding(new Insets(20));
+            view.setFitToWidth(true);
+            view.setFitToHeight(true);
+            view.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
+            MainStage.getInstance().setCenter(view);
+        }, session);
+
+        leftPane.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
+        leftPane.setMaxWidth(MainStage.getInstance().getWidth() * 0.25);
+        return leftPane;
     }
 
     private void copiesParSalleButtonHandler() {

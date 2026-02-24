@@ -1,9 +1,6 @@
 package dribblesoft.application.panes;
 
-import dribblesoft.DataRepresntation.DataModel.Classe;
-import dribblesoft.DataRepresntation.DataModel.Cours;
-import dribblesoft.DataRepresntation.DataModel.Eleve;
-import dribblesoft.DataRepresntation.DataModel.Option;
+import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DataRepresntation.Horaire_Cours.HoraireClasse;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireExamenClasse;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
@@ -47,9 +44,7 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class ClassePane extends VBox {
 
@@ -59,7 +54,7 @@ public class ClassePane extends VBox {
     private final HoraireCoursClasseLeft leftPane;
     private Classe selectedClasse;
 
-    private ClassePane() {
+    public ClassePane() {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
         this.setSpacing(10);
 
@@ -86,7 +81,6 @@ public class ClassePane extends VBox {
         // Cette ligne doit venir après l'initialisation de centerTitle et centerContent
         this.leftPane = new HoraireCoursClasseLeft(
                 "Veuillez sélectionner une classe pour voir ses détails", this::afficherAuCentre);
-        leftPane.refresh();
 
         VBox rightBox = new VBox(10);
         rightBox.setPadding(new Insets(15));
@@ -94,9 +88,9 @@ public class ClassePane extends VBox {
         rightBox.getChildren().addAll(
                 createButton("Élèves", "eleves_en_classe.png", this::afficherEleves),
                 createButton("Cours", "cours_de_classe.png", this::afficherCours),
-                createButton("Horaire des cours", "hor_cours_par_classe.png", this::afficherHoraireCours),
-                createButton("Horaire examens / S1", "hor_cours_par_classe.png", this::afficherExam1),
-                createButton("Horaire examens / S2", "hor_cours_par_classe.png", this::afficherExam2)
+                createButton("Horaire \ndes cours", "hor_cours_par_classe.png", this::afficherHoraireCours),
+                createButton("Horaire \nexamens / S1", "hor_cours_par_classe.png", this::afficherExam1),
+                createButton("Horaire \nexamens / S2", "hor_cours_par_classe.png", this::afficherExam2)
         );
 
         SplitPane splitPane = new SplitPane();
@@ -104,31 +98,25 @@ public class ClassePane extends VBox {
         splitPane.setDividerPositions(0.25, 0.85);
         splitPane.getItems().addAll(leftPane, centerScrollPane, rightBox);
 
-        btnCreer = new MyButton("Créer une nouvelle classe");
+        btnCreer = new MyButton("Ajouter une nouvelle classe");
         HBox bottomBox = new HBox(btnCreer);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.setPadding(new Insets(10));
 
-        btnCreer.setOnAction(e -> {
+        btnCreer.addEventHandler(ActionEvent.ACTION,e -> {
             Stage stage = new Stage();
             stage.initOwner(this.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Nouvelles classes");
+            stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
             CClasse panneau = new CClasse();
+            panneau.setOwner(stage);
             Scene scene = new Scene(panneau);
             stage.setScene(scene);
             stage.showAndWait();
 
-            try {
-                FlyWeight.getFlyWeight(FlyWeight.CLASSE).refresh();
-                leftPane.refresh();
-            } catch (DatabaseAccessException dae) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
-            } catch (TriggerException te) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-            }
-
+            this.leftPane.refresh();
         });
 
         this.getChildren().addAll(splitPane, bottomBox);
@@ -144,7 +132,7 @@ public class ClassePane extends VBox {
         MyButton button = new MyButton(text);
         button.setGraphic(iconView);
         button.setContentDisplay(ContentDisplay.TOP);
-        button.setPrefSize(100, 80);
+        button.setPrefSize(100, 100);
         button.setFont(Fonts.getFont(5));
         button.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
 
@@ -193,7 +181,8 @@ public class ClassePane extends VBox {
         centerContent.getChildren().setAll(
                 new MyLabel("Option : " + op.getNom().getValeur()),
                 new MyLabel("Degré : " + classe.getDegre().getValeur().lettres()),
-                new MyLabel("Ordre : " + classe.getOrdre().getValeur())
+                new MyLabel("Ordre : " + (classe.getOrdre().getValeur() != null && !classe.getOrdre().getValeur().isEmpty() ?
+                        classe.getOrdre().getValeur() : "-"))
         );
 
         MyButton btnSupprimer = new MyButton("Supprimer la classe");
@@ -223,11 +212,10 @@ public class ClassePane extends VBox {
             stage.initOwner(this.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Nouvel élève");
+            stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
             CEleve panneau = new CEleve(selectedClasse);
-            panneau.addEventHandler(ActionEvent.ACTION, ae -> {
-                stage.close();
-            });
+            panneau.setOwner(stage);
             Scene scene = new Scene(panneau);
             stage.setScene(scene);
             stage.showAndWait();
@@ -271,7 +259,7 @@ public class ClassePane extends VBox {
                                 if (h1.contains("NOM") && !h1.contains("POST-NOM")) {
                                     for (int j = 0; j < headers.size(); j++) {
                                         if (headers.get(j).toUpperCase().contains("PRENOM")) {
-                                            String[] parts = row.getCell(i).trim().split("\s+");
+                                            String[] parts = row.getCell(i).trim().split(" +");
                                             if (parts.length >= 2) {
                                                 Eleve eleve = new Eleve();
                                                 eleve.setNom(parts[0]);
@@ -288,7 +276,7 @@ public class ClassePane extends VBox {
                             // Cas 3 : une seule colonne contenant le nom complet
                             for (int i = 0; i < headers.size(); i++) {
                                 if (headers.get(i).toUpperCase().contains("NOM")) {
-                                    String[] parts = row.getCell(i).trim().split("\s+");
+                                    String[] parts = row.getCell(i).trim().split(" +");
                                     if (parts.length >= 3) {
                                         Eleve eleve = new Eleve();
                                         eleve.setNom(parts[0]);
@@ -312,19 +300,19 @@ public class ClassePane extends VBox {
                         "Veuillez vous assurer que votre table contient les colonnes : 'Nom', 'Post-nom' et 'Prenom', ou bien 'Nom Post-nom' et 'Prenom', ou encore 'Nom complet'."
                 ).showAndWait();
             } else {
-                for (Eleve eleve : imported) {
-                    try {
+                liste.refresh();
+                try {
+                    for (Eleve eleve : imported) {
                         eleve.setClasse(selectedClasse.getId());
                         eleve.insert();
-                        liste.addRow(eleve);
-                    } catch (DatabaseAccessException dae) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.INSERT, dae.getSource());
-                    } catch (TriggerException te) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
                     }
-                }
 
-                liste.refresh();
+                    FlyWeight.getFlyWeight(FlyWeight.ELEVE).refresh();
+                } catch (DatabaseAccessException dae) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.INSERT, dae.getSource());
+                } catch (TriggerException te) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+                }
             }
         });
 
@@ -339,8 +327,10 @@ public class ClassePane extends VBox {
                 stage.initOwner(this.getScene().getWindow());
                 stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Modifier élève");
+                stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
                 MEleve panneau = new MEleve(selected.getValue());
+                panneau.setOwner(stage);
                 Scene scene = new Scene(panneau);
                 stage.setScene(scene);
                 stage.showAndWait();
@@ -403,19 +393,18 @@ public class ClassePane extends VBox {
             stage.initOwner(this.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Nouveau cours");
+            stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
-            CCours panneau = new CCours(selectedClasse);
+            CCours panneau = new CCours(selectedClasse, liste);
+            panneau.setOwner(stage);
             panneau.getSave().addEventHandler(ActionEvent.ACTION, ae -> {
                 try {
                     FlyWeight.getFlyWeight(FlyWeight.COURS).refresh();
-                    liste.addRow(panneau.getCours());
-                    liste.refresh();
                 } catch (DatabaseAccessException dae) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
                 } catch (TriggerException te) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
                 }
-                stage.close();
             });
             Scene scene = new Scene(panneau);
             stage.setScene(scene);
@@ -437,13 +426,7 @@ public class ClassePane extends VBox {
             liste.getTabContextMenu().setOnAddAction(e -> btnAjouter.fire());
             liste.getTabContextMenu().setOnDeleteItemAction(event -> {
                 for (RowValue<Cours> row : liste.getSelector().getSelectedRows()) {
-                    try {
-                        row.getValue().delete();
-                    } catch (DatabaseAccessException dae) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.DELETE, dae.getSource());
-                    } catch (TriggerException te) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-                    }
+                        deleteCourse(row.getValue());
                 }
 
                 liste.getTabContextMenu().removeSelectedRows();
@@ -452,13 +435,7 @@ public class ClassePane extends VBox {
 
             liste.getTabContextMenu().setOnDeleteAllItemAction(event -> {
                 for(RowValue<Cours> row : liste.getRowsList()) {
-                    try {
-                        row.getValue().delete();
-                    } catch (DatabaseAccessException dae) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.DELETE, dae.getSource());
-                    } catch (TriggerException te) {
-                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-                    }
+                    deleteCourse(row.getValue());
                 }
 
                 liste.getTabContextMenu().removeAllRows();
@@ -473,8 +450,10 @@ public class ClassePane extends VBox {
                 stage.initOwner(this.getScene().getWindow());
                 stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Modifier cours");
+                stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
-                MCours panneau = new MCours(selected.getValue());
+                MCours panneau = new MCours(selected.getValue(), liste);
+                panneau.setOwner(stage);
                 Scene scene = new Scene(panneau);
                 stage.setScene(scene);
                 stage.showAndWait();
@@ -510,7 +489,7 @@ public class ClassePane extends VBox {
     private void afficherExam1() {
         try {
             HoraireExamenClasse horaire = (HoraireExamenClasse) FlyWeight.getFlyWeight(FlyWeight.HORAIRE_EX_CL_S1).get(selectedClasse.getId());
-            if (horaire.getStruct() == null || horaire.getStruct().getId() != 0) {
+            if (horaire.getStruct() == null || horaire.getStruct().getId() == 0) {
                 new ErrorDialog(
                         "Structure horaire manquante",
                         "Cette classe n'a pas encore reçu de structure d'horaire.",
@@ -539,7 +518,7 @@ public class ClassePane extends VBox {
     private void afficherExam2() {
         try {
             HoraireExamenClasse horaire = (HoraireExamenClasse) FlyWeight.getFlyWeight(FlyWeight.HORAIRE_EX_CL_S2).get(selectedClasse.getId());
-            if (horaire.getStruct() == null || horaire.getStruct().getId() != 0) {
+            if (horaire.getStruct() == null || horaire.getStruct().getId() == 0) {
                 new ErrorDialog(
                         "Structure horaire manquante",
                         "Cette classe n'a pas encore reçu de structure d'horaire.",
@@ -575,6 +554,9 @@ public class ClassePane extends VBox {
         box.setAlignment(Pos.CENTER);
         box.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
 
+        Label deleteTitle = new Label("Supprimer la classe");
+        deleteTitle.setFont(Fonts.getFont(Fonts.MAIN_TITLE));
+
         Label warning = new Label("""
             Supprimer cette classe entraînera :
             - Suppression de tous les élèves de cette classe.
@@ -593,11 +575,12 @@ public class ClassePane extends VBox {
         HBox buttons = new HBox(20, btnDelete, btnCancel);
         buttons.setAlignment(Pos.CENTER);
 
-        box.getChildren().addAll(warning, buttons);
+        box.getChildren().addAll(deleteTitle ,warning, buttons);
 
         Scene scene = new Scene(box, 800, 600);
         Stage stage = new Stage();
         stage.setTitle("Suppression de la classe");
+        stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
         stage.setScene(scene);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setResizable(false);
@@ -620,12 +603,48 @@ public class ClassePane extends VBox {
         stage.showAndWait();
     }
 
-    private static ClassePane instance = null;
+    public void deleteCourse(Cours arg){
+        try {
+            Classe classe = (Classe)FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(arg.getClasse().getValeur());
+            List<Cours> listCours = new ArrayList<>();
+
+            for(BaseDataModel baseClasse : FlyWeight.getFlyWeight(FlyWeight.CLASSE).getValues()){
+                Classe cl = (Classe) baseClasse;
+
+                if(cl.getOption().getValeur().equals(classe.getOption().getValeur()) &&
+                        cl.getDegre().getValeur() == classe.getDegre().getValeur()){
+                    for(BaseDataModel baseCourse : FlyWeight.getFlyWeight(FlyWeight.COURS).getValues()){
+                        Cours course = (Cours) baseCourse;
+
+                        if(course.getClasse().getValeur().equals(cl.getId()) && course.getNom().getValeur().equals(arg.getNom().getValeur())){
+                            listCours.add(course);
+                        }
+                    }
+                }
+            }
+
+            for(Cours c : listCours){
+                c.delete();
+            }
+
+            FlyWeight.getFlyWeight(FlyWeight.COURS).refresh();
+        } catch (DatabaseAccessException dae) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.DELETE, dae.getSource());
+        } catch (TriggerException te) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+        }
+    }
+
+    public HoraireCoursClasseLeft getLeftPane() {
+        return leftPane;
+    }
+
+    /*private static ClassePane instance = null;
 
     public static ClassePane getInstance() {
         if (instance == null) {
             instance = new ClassePane();
         }
         return instance;
-    }
+    }*/
 }

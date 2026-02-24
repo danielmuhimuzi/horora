@@ -277,6 +277,7 @@ public class SalleExamenPane extends VBox {
                 }
 
                 VBox container = new VBox(30);
+                container.setAlignment(Pos.TOP_CENTER);
                 container.setPadding(new Insets(20));
                 container.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
 

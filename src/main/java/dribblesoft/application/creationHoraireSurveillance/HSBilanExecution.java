@@ -24,10 +24,13 @@ public class HSBilanExecution extends VBox {
         this.setAlignment(Pos.CENTER);
 
         Label message = new Label(
-                "L'horaire de surveillance des examens a été généré avec succès.\n\n" +
-                        "Les surveillances ont été organisées conformément aux salles et aux surveillants définis.\n" +
-                        "Vous pouvez consulter l'horaire de surveillance dans les menus correspondants.\n\n" +
-                        "Appuyez sur \"Terminer\" pour enregistrer l'horaire de surveillance."
+                """
+                        L'horaire de surveillance des examens a été généré avec succès.
+                        
+                        Les surveillances ont été organisées conformément aux salles et aux surveillants définis.
+                        Vous pouvez consulter l'horaire de surveillance dans les menus correspondants.
+                        
+                        Appuyez sur "Terminer" pour enregistrer l'horaire de surveillance."""
         );
         message.setFont(new Font(15.0));
         message.setWrapText(true);

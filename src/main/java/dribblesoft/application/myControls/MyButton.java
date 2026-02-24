@@ -13,12 +13,6 @@ public class MyButton extends Button {
                 hoverStyle();
             else style();
         });
-
-        this.focusedProperty().addListener((obs, oldV, newV) -> {
-            if(newV)
-                focusStyle();
-            else style();
-        });
     }
 
     public MyButton(String label) {
@@ -31,28 +25,11 @@ public class MyButton extends Button {
                 hoverStyle();
             else style();
         });
-
-        this.focusedProperty().addListener((obs, oldV, newV) -> {
-            if(newV)
-                focusStyle();
-            else style();
-        });
     }
 
     private void style() {
         this.setStyle(
                 "	-fx-background-color : rgb(106, 173, 232);"
-                        + "	-fx-background-radius : 3;"
-                        + "	-fx-border-style: solid inside;"
-                        + "	-fx-border-width: 0;"
-                        + "	-fx-border-insets: 0;"
-                        + "	-fx-border-radius: 3;"
-                        + "	-fx-text-fill : black;");
-    }
-
-    private void focusStyle() {
-        this.setStyle(
-                "	-fx-background-color : rgb(0, 88, 250);"
                         + "	-fx-background-radius : 3;"
                         + "	-fx-border-style: solid inside;"
                         + "	-fx-border-width: 0;"

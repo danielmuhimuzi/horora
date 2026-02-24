@@ -13,7 +13,9 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 
 import java.util.Objects;
 
@@ -40,9 +42,13 @@ public class CSurveillantsListProf extends TableView<SurveillantsListData> {
 
     private void setupAutoIncrement() {
         this.dataModel.addListener((ListChangeListener<? super SurveillantsListData>) change -> {
-            int id = 1;
-            for (SurveillantsListData item : dataModel) {
-                item.setId(id++);
+            while (change.next()) {
+                if (change.wasAdded()) {
+                    for (SurveillantsListData item : change.getAddedSubList()) {
+                        // set ID only for new items
+                        item.setId(dataModel.size());
+                    }
+                }
             }
         });
     }
@@ -81,14 +87,16 @@ public class CSurveillantsListProf extends TableView<SurveillantsListData> {
 
     private void createEnabledColumn() {
         TableColumn<SurveillantsListData, Boolean> disableColumn = new TableColumn<>("GARDER/IGNORER");
+        disableColumn.setPrefWidth(250);
 
         disableColumn.setCellValueFactory(cellData -> cellData.getValue().checkBoxStateProperty());
 
         disableColumn.setCellFactory(column -> new TableCell<>() {
             private final CheckBox checkBox = new CheckBox();
+            private final HBox boxContainer = new HBox(checkBox);
 
             {
-                setGraphic(checkBox);
+                boxContainer.setAlignment(Pos.CENTER);
             }
 
             @Override
@@ -103,8 +111,7 @@ public class CSurveillantsListProf extends TableView<SurveillantsListData> {
                         checkBox.setSelected(item != null && item);
                         checkBox.selectedProperty().addListener((obs, oldVal, newVal) ->
                                 data.checkBoxStateProperty().set(newVal));
-                        checkBox.disableProperty().bind(data.checkBoxEnabledStateProperty());
-                        setGraphic(checkBox);
+                        setGraphic(boxContainer);
                     }
                 }
             }

@@ -14,6 +14,7 @@ import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.DatabaseAccess.RootAccess.Query;
 import dribblesoft.DatabaseAccess.RootAccess.QueryBuilderDirector;
+import dribblesoft.DatabaseAccess.RootAccess.QueryTypes;
 import dribblesoft.application.creationHoraireExamen.HECreationMoutureContent;
 import dribblesoft.application.creationHoraireExamen.HECreationMoutureTab;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
@@ -45,7 +46,7 @@ extends HCStepsNavigationHandler {
             Query query = new Query();
             query.setTableName("OSSATURE_HORAIRE_EXAMENS");
             query.setSelectAll();
-            query.setQueryType(1);
+            query.setQueryType(QueryTypes.SELECT);
             query.setWhereClause("WHERE PROF = true AND SESSSION = " + this.session);
             try {
                 QueryBuilderDirector.execute(query);

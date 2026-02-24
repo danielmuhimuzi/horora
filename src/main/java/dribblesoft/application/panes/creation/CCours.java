@@ -10,10 +10,7 @@
  */
 package dribblesoft.application.panes.creation;
 
-
-import dribblesoft.DataRepresntation.DataModel.Classe;
-import dribblesoft.DataRepresntation.DataModel.ContrainteCours;
-import dribblesoft.DataRepresntation.DataModel.Cours;
+import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.DatabaseAccess.RootAccess.DatabaseObjects;
@@ -25,8 +22,10 @@ import dribblesoft.application.myControls.InfoButton;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
 import dribblesoft.application.myControls.WarningLabel;
+import dribblesoft.application.tabulation.ListCoursParClasse;
 import dribblesoft.application.utilities.Backgrounds;
 import dribblesoft.application.utilities.Fonts;
+import dribblesoft.flyWeight.FlyWeight;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -36,15 +35,20 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class CCours
         extends GridPane {
     private final Classe classe;
-    private Cours cours;
+    private Option option;
+    private final Map<Integer, Cours> classeAndCourses = new HashMap<>();
 
     private Label lTitle;
     private Label genInfo;
@@ -78,12 +82,36 @@ public class CCours
     private Button save;
     private Button cancel;
 
+    private Stage owner;
+    ListCoursParClasse tabCours;
 
-    public CCours(Classe classe) {
+
+    public CCours(Classe classe, ListCoursParClasse tabCours) {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
         this.setPadding(new Insets(0, 0, 0, 200));
 
+        this.tabCours = tabCours;
+
         this.classe = classe;
+
+        try {
+            this.option = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
+            String className = " - " + classe.getDegre().getValeur().chiffre();
+            className += option.getAbreviation().getValeur();
+            this.lTitle = new Label("Création d'un nouveau cours" + className);
+
+            for(BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.CLASSE).getValues()) {
+                Classe cl = (Classe) base;
+                if(cl.getOption().getValeur() == option.getId() && cl.getDegre().getValeur().equals(classe.getDegre().getValeur())) {
+                    this.classeAndCourses.put(cl.getId(), new Cours());
+                }
+            }
+        } catch (DatabaseAccessException dae) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
+        } catch (TriggerException te) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+        }
+
         this.createTitles();
         this.createLabels();
         this.createWarningLabels();
@@ -98,7 +126,6 @@ public class CCours
 
 
     private void createTitles() {
-        this.lTitle = new Label("Création d'un nouveau cours");
         this.lTitle.setFont(Fonts.getFont(Fonts.MAIN_TITLE));
 
         this.genInfo = new Label("1.   Informations générales");
@@ -212,39 +239,74 @@ public class CCours
 
 
     private void createCours() throws DatabaseAccessException, TriggerException, SQLException {
-        this.cours = new Cours();
-        this.cours.setNom(this.pNom.get());
-        this.cours.setAbrege(this.pAbreg.get());
-        this.cours.setClasse(this.classe.getId());
+        for(Map.Entry<Integer, Cours> entry : this.classeAndCourses.entrySet()) {
+            Cours cours = entry.getValue();
+            cours.setNom(this.pNom.get());
+            cours.setAbrege(this.pAbreg.get());
+            cours.setClasse(entry.getKey());
 
-        this.cours.insert();
+            cours.insert();
 
-        Query query = new Query();
-        query.setQueryType(QueryTypes.SELECT);
-        query.setSelectAll();
-        query.setTableName(DatabaseObjects.COURS);
-        query.setWhereClause("WHERE NOM = '" + this.cours.getNom().getValeur() + "' "
-                + "AND CLASSE = " + this.classe.getId());
-        QueryBuilderDirector.execute(query);
+            Query query = new Query();
+            query.setQueryType(QueryTypes.SELECT);
+            query.setSelectAll();
+            query.setTableName(DatabaseObjects.COURS);
+            query.setWhereClause("WHERE NOM = '" + cours.getNom().getValeur().toUpperCase() + "' "
+                    + "AND CLASSE = " + entry.getKey());
+            QueryBuilderDirector.execute(query);
 
-        ResultSet rs = query.getResultatSet();
-        if(rs.next())
-            this.cours.setId(rs.getInt("ID"));
+            ResultSet rs = query.getResultatSet();
+            if (rs.next()) {
+                cours.setId(rs.getInt("ID"));
+                cours.setNom(rs.getString("NOM"));
+                cours.setAbrege(rs.getString("ABREVIATION"));
+            }
+
+        }
+
+        FlyWeight.getFlyWeight(FlyWeight.COURS).refresh();
     }
 
 
     private void createContrainteCours() throws DatabaseAccessException, TriggerException {
-        ContrainteCours contrCours = this.cours.getContrCours();
-        contrCours.setCours(this.cours.getId());
-        contrCours.setNbrHeures(this.pNbrheures.get());
-        contrCours.setNbrHeuresCons(this.pNbrheuresCons.get());
-        contrCours.insert();
+        for(Map.Entry<Integer, Cours> entry : this.classeAndCourses.entrySet()) {
+            Cours cours = entry.getValue();
+            ContrainteCours contrCours = cours.getContrCours();
+            contrCours.setCours(cours.getId());
+            contrCours.setNbrHeures(this.pNbrheures.get());
+            contrCours.setNbrHeuresCons(this.pNbrheuresCons.get());
+            contrCours.insert();
+        }
     }
 
     private void createContrainteExamen() throws DatabaseAccessException, TriggerException {
-        ContrainteCours contrEx = this.cours.getContrCours();
-        contrEx.setCours(this.cours.getId());
-        contrEx.insert();
+        for(Map.Entry<Integer, Cours> entry : this.classeAndCourses.entrySet()) {
+            Cours cours = entry.getValue();
+            ContrainteExamen contrEx = cours.getContrEx();
+            contrEx.setCours(cours.getId());
+            contrEx.insert();
+        }
+    }
+
+    private void createContrainteParallel() throws TriggerException, DatabaseAccessException {
+        if(option.getNom().getValeur().equals("EDUCATION DE BASE")){
+            if(this.classeAndCourses.size() > 1) {
+                ContrainteClasse ctrCl = new ContrainteClasse(ContrainteClasse.TypeContrCl.PARALLELE);
+                for (Map.Entry<Integer, Cours> entry : this.classeAndCourses.entrySet()) {
+                    ctrCl.addCours_Classe(entry.getValue().getId(), entry.getKey());
+                }
+
+                ctrCl.insert();
+            }
+        }
+    }
+
+
+    private void updateTabCours() {
+        if(this.tabCours != null) {
+            tabCours.addRow(this.classeAndCourses.get(this.classe.getId()));
+            tabCours.refresh();
+        }
     }
 
 
@@ -291,6 +353,9 @@ public class CCours
                     this.createCours();
                     this.createContrainteCours();
                     this.createContrainteExamen();
+                    this.createContrainteParallel();
+
+                    FlyWeight.getFlyWeight(FlyWeight.COURS).refresh();
                 } catch (DatabaseAccessException dae) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
                 } catch (TriggerException te) {
@@ -304,6 +369,9 @@ public class CCours
 
                 this.save.setDisable(true);
                 this.cancel.setDisable(true);
+
+                this.owner.close();
+                this.updateTabCours();
             }
         });
     }
@@ -315,6 +383,10 @@ public class CCours
             this.tfAbreg.setText(null);
             this.cbNbrHeures.getSelectionModel().select(Integer.valueOf(1));
             this.cbNbrHeuresCons.getSelectionModel().select(Integer.valueOf(1));
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -375,5 +447,15 @@ public class CCours
         return save;
     }
 
-    public Cours getCours() {return this.cours;}
+    public List<Cours> getlistCours() {
+        return this.classeAndCourses.values().stream().toList();
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
+    }
 }

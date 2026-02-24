@@ -4,15 +4,12 @@ import dribblesoft.application.utilities.Backgrounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.VBox;
 
 public class HCLancementHoraire extends VBox {
-
-    private final ProgressIndicator progress;
     private final Label status;
-
+    
     public HCLancementHoraire() {
         super(20.0);
 
@@ -32,22 +29,11 @@ public class HCLancementHoraire extends VBox {
         );
         avertissement.setWrapText(true);
         avertissement.setStyle("-fx-font-size: 16px;");
-
-        this.progress = new ProgressIndicator();
-        this.progress.setProgress(-1.0);
-        this.progress.setStyle("-fx-progress-color: cyan;");
-        this.progress.setPrefSize(50.0, 50.0);
-        this.progress.setVisible(false);
+        this.getChildren().add(avertissement);
 
         this.status = new Label("Processus de génération de l'horaire en cours...");
         this.status.setVisible(false);
         this.status.setStyle("-fx-font-style: italic; -fx-font-size: 14px;");
-
-        this.getChildren().addAll(avertissement, progress, status);
-    }
-
-    public ProgressIndicator getProgressIndicator() {
-        return progress;
     }
 
     public Label getStatusLabel() {

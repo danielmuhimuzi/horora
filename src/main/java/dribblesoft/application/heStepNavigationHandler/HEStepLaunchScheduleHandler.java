@@ -23,7 +23,8 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.creationHoraireExamen.HELancementHoraire;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.hcStepsNavigationHandler.HCStepsNavigationHandler;
-import dribblesoft.horaireExamenAlgorithm.strategy.HEAAlgorithmCore;
+import dribblesoft.application.stages.HoraireExamenConceptionStage;
+import dribblesoft.horaireExamenAlgorithms.HEADirector;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
@@ -33,6 +34,9 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
+
+import static dribblesoft.DataRepresntation.Utility.SessionExamen.PREMIER_SEMESTRE;
+import static dribblesoft.DataRepresntation.Utility.SessionExamen.SECOND_SEMESTRE;
 
 public class HEStepLaunchScheduleHandler
 extends HCStepsNavigationHandler {
@@ -69,8 +73,14 @@ extends HCStepsNavigationHandler {
         this.content.getStatusLabel().setVisible(true);
         try {
             HoraireExamenClasse.deleteAll(this.session);
-            HEAAlgorithmCore algCore = new HEAAlgorithmCore(this.session);
-            algCore.process();
+            HEADirector director = new HEADirector(this.session);
+
+            switch (session){
+                case PREMIER_SEMESTRE -> HoraireExamenConceptionStage.getInstanceS1().setDirector(director);
+                case SECOND_SEMESTRE -> HoraireExamenConceptionStage.getInstanceS2().setDirector(director);
+            }
+
+            director.createSchedule();
         }
         catch (DatabaseAccessException e) {
             Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource()));

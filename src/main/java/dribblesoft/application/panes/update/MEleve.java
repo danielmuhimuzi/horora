@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 public class MEleve extends GridPane {
     private final Eleve eleve;
@@ -44,6 +45,8 @@ public class MEleve extends GridPane {
     private boolean isPostNomValid;
     private boolean isPrenomValid;
     private boolean dataValidity;
+
+    private Stage owner;
 
     public MEleve(Eleve eleve) {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
@@ -136,6 +139,8 @@ public class MEleve extends GridPane {
 
             save.setDisable(true);
             cancel.setDisable(true);
+
+            this.owner.close();
         });
     }
 
@@ -148,6 +153,10 @@ public class MEleve extends GridPane {
             tfNom.setEditable(true);
             tfPostNom.setEditable(true);
             tfPrenom.setEditable(true);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -188,5 +197,13 @@ public class MEleve extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

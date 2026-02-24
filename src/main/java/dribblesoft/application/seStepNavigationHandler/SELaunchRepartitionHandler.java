@@ -1,115 +1,74 @@
 package dribblesoft.application.seStepNavigationHandler;
 
-import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
-import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
+import dribblesoft.DataRepresntation.DataModel.SalleExamenData;
 import dribblesoft.application.creationSallesExamens.SEBilanExecution;
 import dribblesoft.application.creationSallesExamens.SELancementRepartition;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.hcStepsNavigationHandler.HCStepsNavigationHandler;
 import dribblesoft.application.stages.SalleExamenStage;
-import dribblesoft.salleExamenAlgorithm.algorithm.SEAAlgorithm;
-import javafx.animation.Interpolator;
-import javafx.animation.RotateTransition;
-import javafx.animation.ScaleTransition;
-import javafx.concurrent.Task;
+import dribblesoft.application.utilities.ProcessingOverlay;
+import dribblesoft.flyWeight.FlyWeight;
+import dribblesoft.salleExamenAlgorithms.algorithm.SEDAlgorithm;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressIndicator;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.paint.Color;
-import javafx.util.Duration;
 
 public class SELaunchRepartitionHandler extends HCStepsNavigationHandler {
-    private final ProgressIndicator progress;
     private final Label status;
 
     public SELaunchRepartitionHandler(SELancementRepartition content) {
-        this.progress = content.getProgressIndicator();
         this.status = content.getStatusLabel();
     }
 
     @Override
     public void handleAction(ActionEvent event) {
-        // Animation visuelle
-        DropShadow glow = new DropShadow();
-        glow.setColor(Color.CYAN);
-        glow.setRadius(15.0);
-        progress.setEffect(glow);
-
-        ScaleTransition pulse = new ScaleTransition(Duration.seconds(1), progress);
-        pulse.setFromX(1.0);
-        pulse.setFromY(1.0);
-        pulse.setToX(1.1);
-        pulse.setToY(1.1);
-        pulse.setCycleCount(ScaleTransition.INDEFINITE);
-        pulse.setAutoReverse(true);
-        pulse.play();
-
-        RotateTransition rotate = new RotateTransition(Duration.seconds(2), progress);
-        rotate.setByAngle(360);
-        rotate.setCycleCount(RotateTransition.INDEFINITE);
-        rotate.setInterpolator(Interpolator.LINEAR);
-        rotate.play();
-
-        progress.setVisible(true);
-        status.setVisible(true);
+        // Désactiver les éléments d'interface
         status.setText("Lancement de la répartition...");
+        status.setVisible(true);
 
-        Task<Boolean> backgroundTask = new Task<>() {
-            @Override
-            protected Boolean call() {
-                try {
-                    System.out.println("Launching repartition...");
-                    SEAAlgorithm.getInstance().proceed();
-                    System.out.println("Result : " + SEAAlgorithm.getInstance().isTerminated());
-                    return true;
-                } catch (DatabaseAccessException dae) {
-                    javafx.application.Platform.runLater(() ->
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource())
-                    );
-                } catch (TriggerException te) {
-                    javafx.application.Platform.runLater(() ->
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te)
-                    );
-                } catch (Exception e) {
-                    javafx.application.Platform.runLater(() ->
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e)
-                    );
-                }
-                return false;
+        // Créer et afficher l'overlay de traitement
+        ProcessingOverlay overlay = new ProcessingOverlay();
+        overlay.initOwner(SalleExamenStage.getInstance());
+        overlay.show("Calcul de la répartition des élèves...");
+
+        // Exécuter la répartition directement dans le thread JavaFX Application
+        boolean success = false;
+        try {
+            SEDAlgorithm algorithm = SalleExamenStage.getInstance().getAlgorithm();
+            if (algorithm != null) {
+                algorithm.execute();
+                algorithm.convertAllSalles();
+
+                for(SalleExamenData data : algorithm.getConversionOutcome())
+                    data.insert();
+
+                FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_CLASSE).refresh();
+                FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_SALLE).refresh();
+
+                success = algorithm.isTerminated();
             }
-        };
+        } catch (Exception e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
+        } finally {
+            // Fermer l'overlay
+            overlay.hide();
+            overlay.close();
 
-        backgroundTask.setOnSucceeded(eventSuccess -> {
-            javafx.application.Platform.runLater(() -> {
-                try {
-                    pulse.stop();
-                    rotate.stop();
-                    progress.setEffect(null);
-                    ((SEBilanExecution) SalleExamenStage.getInstance().getSteps().get(5).getContent()).start(SEAAlgorithm.getInstance().isTerminated());
+            // Passer à l'étape suivante
+            try {
+                SEDAlgorithm algorithm = SalleExamenStage.getInstance().getAlgorithm();
+                if (algorithm != null) {
+                    ((SEBilanExecution) SalleExamenStage.getInstance().getSteps().get(5).getContent())
+                            .start(success);
                     SalleExamenStage.getInstance().goToNextStep();
-                } catch (DatabaseAccessException dae) {
-                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
-                } catch (TriggerException te) {
-                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+                } else {
+                    HororaErrorAlert.showError(
+                            HororaErrorAlert.HororaErrorType.GENERIC,
+                            new Exception("Aucun algorithme n'a été configuré pour la répartition.")
+                    );
                 }
-            });
-        });
-
-        backgroundTask.setOnFailed(eventFail -> {
-            Throwable exception = backgroundTask.getException();
-            System.err.println("[ERREUR] Échec de la répartition : " + (exception != null ? exception.getMessage() : "inconnue"));
-            if (exception != null)
-                exception.printStackTrace();
-
-            javafx.application.Platform.runLater(() -> {
-                pulse.stop();
-                rotate.stop();
-                progress.setEffect(null);
-                status.setText("Erreur lors de la répartition.");
-            });
-        });
-
-        new Thread(backgroundTask).start();
+            } catch (Exception dae) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, dae);
+            }
+        }
     }
 }

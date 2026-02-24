@@ -4,85 +4,66 @@ import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
 import dribblesoft.DataRepresntation.horaireExamen.AssignationPlacesSalle;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
-import dribblesoft.application.creationSallesExamens.SEBilanExecution;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.hcStepsNavigationHandler.HCStepsNavigationHandler;
 import dribblesoft.application.stages.SalleExamenStage;
+import dribblesoft.application.utilities.ProcessingOverlay;
 import dribblesoft.flyWeight.FlyWeight;
-import dribblesoft.salleExamenAlgorithm.algorithm.SEAAlgorithm;
-import dribblesoft.salleExamenAlgorithm.utility.SEAConverter;
-import javafx.animation.Interpolator;
-import javafx.animation.RotateTransition;
-import javafx.animation.ScaleTransition;
-import javafx.application.Platform;
+import dribblesoft.salleExamenAlgorithms.algorithm.SEDAlgorithm;
 import javafx.event.ActionEvent;
-import javafx.scene.control.Label;
-import javafx.scene.control.ProgressIndicator;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.paint.Color;
-import javafx.util.Duration;
 
 public class SEEnregistrementrepartitionHandler extends HCStepsNavigationHandler {
-    private final ProgressIndicator progress;
-    private final Label status;
-
-    public SEEnregistrementrepartitionHandler(SEBilanExecution content) {
-        this.progress = content.getProgressIndicator();
-        this.status = content.getStatusLabel();
-    }
-
     @Override
     public void handleAction(ActionEvent event) {
-        try{
-            if(!SEAAlgorithm.getInstance().isTerminated()){
-                System.out.println("Succeded : " + SEAAlgorithm.getInstance().isTerminated() + " échec");
+        // Récupérer l'algorithme depuis SalleExamenStage
+        SEDAlgorithm algorithm = SalleExamenStage.getInstance().getAlgorithm();
+
+        try {
+            if (algorithm != null && !algorithm.isTerminated()) {
                 SalleExamenStage.getInstance().close();
                 return;
             }
-        } catch (DatabaseAccessException e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
-        } catch (TriggerException e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+        } catch (Exception e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e);
+            return;
         }
 
-        this.progress.setVisible(true);
-        this.status.setVisible(true);
-        DropShadow glow = new DropShadow();
-        glow.setColor(Color.DARKORANGE);
-        glow.setRadius(15.0);
-        this.progress.setEffect(glow);
-        ScaleTransition pulse = new ScaleTransition(Duration.seconds(1.0), this.progress);
-        pulse.setFromX(1.0);
-        pulse.setFromY(1.0);
-        pulse.setToX(1.1);
-        pulse.setToY(1.1);
-        pulse.setCycleCount(-1);
-        pulse.setAutoReverse(true);
-        pulse.play();
-        RotateTransition rotate = new RotateTransition(Duration.seconds(2.0), this.progress);
-        rotate.setByAngle(360.0);
-        rotate.setCycleCount(-1);
-        rotate.setInterpolator(Interpolator.LINEAR);
-        rotate.play();
+        // Créer et afficher l'overlay de traitement
+        ProcessingOverlay overlay = new ProcessingOverlay();
+        overlay.initOwner(SalleExamenStage.getInstance());
+        overlay.show("Enregistrement de la répartition des élèves...");
 
-        try{
-            SEAConverter.convertAllSalles();
+        // Exécuter l'enregistrement directement dans le thread JavaFX Application
+        boolean success = false;
+        try {
+            // Remplacer SEAConverter par le nouveau SEDConverter si nécessaire
+            assert algorithm != null;
+            algorithm.convertAllSalles();
 
-            for(BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_SALLE).getValues()){
+            for(BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_SALLE).getValues()) {
                 AssignationPlacesSalle ass = (AssignationPlacesSalle) base;
                 ass.insert();
             }
 
-            FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_SALLE).refresh();
             FlyWeight.getFlyWeight(FlyWeight.ASS_PLACES_CLASSE).refresh();
-            System.out.println("Succeded : " + SEAAlgorithm.getInstance().isTerminated());
+            success = true;
         } catch (DatabaseAccessException e) {
-            Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.INSERT, e.getSource()));
-        }
-        catch (TriggerException e) {
-            Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e));
-        }
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.INSERT, e.getSource());
+        } catch (TriggerException e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+        } catch (Exception e) {
+            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
+        } finally {
+            // Fermer l'overlay
+            overlay.hide();
+            overlay.close();
 
-        SalleExamenStage.getInstance().close();
+            if (success) {
+                // Afficher un message de réussite si nécessaire
+            }
+
+            // Fermer la fenêtre principale
+            SalleExamenStage.getInstance().close();
+        }
     }
 }

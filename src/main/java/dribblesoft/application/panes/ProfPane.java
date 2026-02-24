@@ -11,7 +11,6 @@ import dribblesoft.application.creationHoraireCours.HCAssChargeHorProfContent;
 import dribblesoft.application.dialogBoxes.ErrorDialog;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.examScheduleView.ExamenScheduleView;
-import dribblesoft.application.hcStepsNavigationHandler.HCStep8SaveHandler;
 import dribblesoft.application.menuDocuments.HoraireCoursProfLeft;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
@@ -26,8 +25,8 @@ import dribblesoft.application.tabulation.RowValue;
 import dribblesoft.application.tabulation.TabulationExcelLoader;
 import dribblesoft.application.utilities.Backgrounds;
 import dribblesoft.application.utilities.Fonts;
+import dribblesoft.application.utilities.ProcessingOverlay;
 import dribblesoft.flyWeight.FlyWeight;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -57,7 +56,7 @@ public class ProfPane extends VBox {
     private Prof selectedProf;
     private final HoraireCoursProfLeft leftPane;
 
-    private ProfPane() {
+    public ProfPane() {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
         this.setSpacing(10);
 
@@ -90,9 +89,9 @@ public class ProfPane extends VBox {
         rightBox.setAlignment(Pos.TOP_CENTER);
         rightBox.getChildren().addAll(
                 createButton("Cours", "cours_de_classe.png", this::afficherCours),
-                createButton("Horaire des cours", "hor_cours_par_classe.png", this::afficherHoraireCours),
-                createButton("Horaire examens / S1", "hor_cours_par_classe.png", () -> afficherExam(1)),
-                createButton("Horaire examens / S2", "hor_cours_par_classe.png", () -> afficherExam(2))
+                createButton("Horaire \ndes cours", "hor_cours_par_classe.png", this::afficherHoraireCours),
+                createButton("Horaire \nexamens / S1", "hor_cours_par_classe.png", () -> afficherExam(1)),
+                createButton("Horaire \nexamens / S2", "hor_cours_par_classe.png", () -> afficherExam(2))
         );
 
         splitPane.getItems().addAll(this.leftPane, centerScrollPane, rightBox);
@@ -102,7 +101,9 @@ public class ProfPane extends VBox {
             Stage stage = new Stage();
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Créer un enseignant");
+            stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
             CProf form = new CProf();
+            form.setOwner(stage);
             stage.setScene(new Scene(form));
             form.getSave().addEventHandler(ActionEvent.ACTION, ae -> stage.close());
             stage.showAndWait();
@@ -144,7 +145,7 @@ public class ProfPane extends VBox {
                         if (h1.contains("NOM") && !h1.contains("POST-NOM")) {
                             for (int j = 0; j < headers.size(); j++) {
                                 if (headers.get(j).toUpperCase().contains("PRENOM")) {
-                                    String[] parts = row.getCell(i).trim().split("\s+");
+                                    String[] parts = row.getCell(i).trim().split(" +");
                                     if (parts.length >= 2) {
                                         Prof prof = new Prof();
                                         prof.setNom(parts[0]);
@@ -160,7 +161,7 @@ public class ProfPane extends VBox {
 
                     for (int i = 0; i < headers.size(); i++) {
                         if (headers.get(i).toUpperCase().contains("NOM")) {
-                            String[] parts = row.getCell(i).trim().split("\s+");
+                            String[] parts = row.getCell(i).trim().split(" +");
                             if (parts.length >= 3) {
                                 Prof prof = new Prof();
                                 prof.setNom(parts[0]);
@@ -212,10 +213,44 @@ public class ProfPane extends VBox {
             box.setAlignment(Pos.CENTER);
             box.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
             box.setPadding(new Insets(0, 0, 10, 0));
-            Button save = new MyButton("Enregistrer");
-            save.addEventHandler(ActionEvent.ACTION, new HCStep8SaveHandler());
-            box.getChildren().addAll(content, save);
             Stage stage = new Stage();
+            Button save = new MyButton("Enregistrer");
+            save.addEventHandler(ActionEvent.ACTION, event -> {
+                ProcessingOverlay overlay = new ProcessingOverlay();
+                overlay.initOwner(stage);
+                overlay.show("Sauvegarde des attributions de cours...");
+
+                // Exécuter la sauvegarde directement dans le thread JavaFX Application
+                try {
+                    for (BaseDataModel base : FlyWeight.getFlyWeight(1).getValues()) {
+                        Cours cours = (Cours) base;
+                        try {
+                            cours.update();
+                        } catch (DatabaseAccessException dbae) {
+                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, dbae.getSource());
+                        } catch (TriggerException te) {
+                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+                        }
+
+                        // Utilisation d'un court délai pour permettre à l'UI de rester responsive
+                        try {
+                            Thread.sleep(10L);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                    }
+                } catch (DatabaseAccessException dbae) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dbae.getSource());
+                } catch (TriggerException te) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+                } finally {
+                    // Fermer l'overlay
+                    overlay.hide();
+                    overlay.close();
+                }
+            });
+            box.getChildren().addAll(content, save);
             save.addEventHandler(ActionEvent.ACTION, event -> stage.close());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.initOwner(MainStage.getInstance());
@@ -223,27 +258,6 @@ public class ProfPane extends VBox {
             stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
             stage.setScene(new Scene(box));
             stage.showAndWait();
-
-            stage.setOnCloseRequest(event -> {
-                try {
-                    for (BaseDataModel base : FlyWeight.getFlyWeight(1).getValues()) {
-                        Cours cours = (Cours)base;
-                        try {
-                            cours.update();
-                        } catch (DatabaseAccessException ex) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.UPDATE, ex.getSource());
-                        } catch (TriggerException ex) {
-                            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, ex);
-                        }
-                    }
-                }
-                catch (DatabaseAccessException ex) {
-                    Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, ex.getSource()));
-                }
-                catch (TriggerException ex) {
-                    Platform.runLater(() -> HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, ex));
-                }
-            });
         });
 
         HBox bottomBox = new HBox(10, btnCreer, btnImporter, btnAssigner);
@@ -263,7 +277,7 @@ public class ProfPane extends VBox {
         MyButton button = new MyButton(text);
         button.setGraphic(iconView);
         button.setContentDisplay(ContentDisplay.TOP);
-        button.setPrefSize(100, 80);
+        button.setPrefSize(100, 100);
         button.setFont(Fonts.getFont(5));
         button.setEffect(new DropShadow(BlurType.GAUSSIAN, Color.BLACK, 15, 0, 5, 5));
 
@@ -293,8 +307,10 @@ public class ProfPane extends VBox {
             stage.initOwner(this.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setTitle("Modifier enseignant");
+            stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
             MProf panneau = new MProf(selectedProf);
+            panneau.setOwner(stage);
             Scene scene = new Scene(panneau);
             stage.setScene(scene);
             stage.showAndWait();
@@ -340,8 +356,6 @@ public class ProfPane extends VBox {
 
         if (liste.getTabContextMenu() != null) {
             liste.getTabContextMenu().setOnAddAction(e -> {});
-            liste.getTabContextMenu().setOnDeleteItemAction(e -> liste.getTabContextMenu().removeSelectedRows());
-            liste.getTabContextMenu().setOnDeleteAllItemAction(e -> liste.getTabContextMenu().removeAllRows());
             liste.getTabContextMenu().setOnEditAction(e -> {
                 RowValue<Cours> selected = liste.getSelector().getSelectedRows().stream().findFirst().orElse(null);
                 if (selected == null) return;
@@ -350,11 +364,15 @@ public class ProfPane extends VBox {
                 stage.initOwner(this.getScene().getWindow());
                 stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Modifier cours");
+                stage.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
 
-                MCours panneau = new MCours(selected.getValue());
+                MCours panneau = new MCours(selected.getValue(), null);
+                panneau.setOwner(stage);
                 Scene scene = new Scene(panneau);
                 stage.setScene(scene);
                 stage.showAndWait();
+
+                liste.refresh();
             });
         }
     }
@@ -368,7 +386,6 @@ public class ProfPane extends VBox {
                     "Cette classe n'a pas encore reçu de structure d'horaire.",
                     "Veuillez d'abord configurer une structure d'horaire pour les enseignants."
                 ).showAndWait();
-                System.out.println("Structure horaire manquante");
                 return;
             }
 
@@ -401,6 +418,9 @@ public class ProfPane extends VBox {
         box.setAlignment(Pos.CENTER);
         box.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
 
+        Label deleteTitle = new Label("Supprimer l'enseignant");
+        deleteTitle.setFont(Fonts.getFont(Fonts.MAIN_TITLE));
+
         Label warning = new Label("""
             Supprimer cet enseignant entraînera :
             - Suppression de son horaire des cours.
@@ -417,7 +437,7 @@ public class ProfPane extends VBox {
         HBox buttons = new HBox(20, btnDelete, btnCancel);
         buttons.setAlignment(Pos.CENTER);
 
-        box.getChildren().addAll(warning, buttons);
+        box.getChildren().addAll(deleteTitle ,warning, buttons);
 
         Scene scene = new Scene(box, 800, 600);
         Stage stage = new Stage();
@@ -444,14 +464,14 @@ public class ProfPane extends VBox {
         stage.showAndWait();
     }
 
-    private static ProfPane instance;
+    /*private static ProfPane instance;
 
     public static ProfPane getInstance() {
         if (instance == null) {
             instance = new ProfPane();
         }
         return instance;
-    }
+    }*/
 
     public MyButton getBtnCreer() {
         return btnCreer;

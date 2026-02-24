@@ -193,6 +193,7 @@ public class HCAssChargeHorProfCenter extends VBox {
         });
 
         TableColumn<Cours, Button> cancel = new TableColumn<>("Annuler");
+        cancel.setPrefWidth(100);
         cancel.setCellValueFactory(cellData -> {
             Cours cours = cellData.getValue();
             MyButton cancelButton = new MyButton("Annuler");
@@ -202,13 +203,14 @@ public class HCAssChargeHorProfCenter extends VBox {
                     ContrainteCours cc = cours.getContrCours();
                     if (tc == null) {
                         listCours.remove(cours.getId());
+                        HCAssChargeHorProf6DnDManager.removeDataInTarget(cours.getId());
                     } else {
-                        for (int idCours : tc.getListCours()) {
+                        for (int idCours : tc.getCoursClasseMap().values()) {
                             listCours.remove(idCours);
+                            HCAssChargeHorProf6DnDManager.removeDataInTarget(idCours);
                         }
                     }
                     charge.set(charge.get() - cc.getNbrHeures().getValeur());
-                    HCAssChargeHorProf6DnDManager.removeDataInTarget(cours.getId());
                     table.getItems().remove(cours);
                 } catch (DatabaseAccessException dae) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
@@ -220,6 +222,7 @@ public class HCAssChargeHorProfCenter extends VBox {
         });
 
         TableColumn<Cours, Number> nbrHCol = new TableColumn<>("Volume horaire");
+        nbrHCol.setPrefWidth(120);
         nbrHCol.setEditable(true);
         nbrHCol.setCellValueFactory(cellData -> {
             try {
@@ -296,9 +299,10 @@ public class HCAssChargeHorProfCenter extends VBox {
                 cours.setProf(prof.getId());
                 HCAssChargeHorProf6DnDManager.addDataInTarget(cours.getId());
             } else {
-                for (int idCours : tc.getListCours()) {
+                for (int idCours : tc.getCoursClasseMap().values()) {
+                    Cours coursBis = (Cours) FlyWeight.getFlyWeight(FlyWeight.COURS).get(idCours);
                     listCours.add(idCours);
-                    cours.setProf(prof.getId());
+                    coursBis.setProf(prof.getId());
                     HCAssChargeHorProf6DnDManager.addDataInTarget(idCours);
                 }
             }

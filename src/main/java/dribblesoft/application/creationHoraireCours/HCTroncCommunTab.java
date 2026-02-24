@@ -51,7 +51,6 @@ public class HCTroncCommunTab extends Tab {
     }
 
     private void createRightPane() {
-        System.out.println("Creating right pane for " + this.degre.toString());
         this.rightPane = new StackPane();
         this.rightPane.setBorder(new Border(new BorderStroke(
                 Color.TRANSPARENT, BorderStrokeStyle.NONE, new CornerRadii(10.0), BorderWidths.EMPTY

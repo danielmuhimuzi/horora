@@ -15,6 +15,8 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 
+import java.util.List;
+
 public class ExScheduleCell extends ExSchComponent {
 
     private final VBox container;
@@ -34,8 +36,8 @@ public class ExScheduleCell extends ExSchComponent {
         double height = 0.4724409448818898 * dpi;    // ≈ 12 mm
 
         this.setPrefSize(width, height);
-        this.setMaxSize(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
-        this.setMinSize(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
+        //this.setMaxSize(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
+        //this.setMinSize(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
     }
 
     public void paint() {
@@ -60,34 +62,35 @@ public class ExScheduleCell extends ExSchComponent {
         this.container.setMinSize(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY);
     }
 
-    public void populate(HoraireExamenData data) {
-        if (data != null && data.getCours() != 0) {
-            try {
-                Cours cours = (Cours) FlyWeight.getFlyWeight(1).get(data.getCours());
-                Label nLabel = new Label(cours.getAbrege().getValeur());
+    public void populate(List<HoraireExamenData> dataList) {
+        for( HoraireExamenData data : dataList) {
+            if (data != null && data.getCours() != 0) {
+                try {
+                    Cours cours = (Cours) FlyWeight.getFlyWeight(1).get(data.getCours());
+                    Label nLabel = new Label(cours.getAbrege().getValeur());
 
-                if (this.type == 2) {
-                    Classe classe = (Classe) FlyWeight.getFlyWeight(2).get(data.getClasse());
-                    Option opt = (Option) FlyWeight.getFlyWeight(22).get(classe.getOption().getValeur());
+                    if (this.type == 2) {
+                        Classe classe = (Classe) FlyWeight.getFlyWeight(2).get(data.getClasse());
+                        Option opt = (Option) FlyWeight.getFlyWeight(22).get(classe.getOption().getValeur());
 
-                    String nomClasse = classe.getDegre().getValeur().chiffre() + "e " + opt.getAbreviation().getValeur();
-                    String ordre = classe.getOrdre().getValeur();
+                        String nomClasse = classe.getDegre().getValeur().chiffre() + "e " + opt.getAbreviation().getValeur();
+                        String ordre = classe.getOrdre().getValeur();
 
-                    if (ordre != null && !ordre.isEmpty()) {
-                        nomClasse += " " + ordre;
+                        if (ordre != null && !ordre.isEmpty()) {
+                            nomClasse += " " + ordre;
+                        }
+
+                        String courseText = nLabel.getText();
+                        nLabel.setText(courseText + " (" + nomClasse + ")");
                     }
 
-                    Label clLabel = new Label(nomClasse);
-                    clLabel.setStyle("-fx-font-size: 10px;");
-                    this.container.getChildren().addAll(nLabel, clLabel);
-                } else {
                     this.container.getChildren().add(nLabel);
-                }
 
-            } catch (DatabaseAccessException e) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
-            } catch (TriggerException e) {
-                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                } catch (DatabaseAccessException e) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());
+                } catch (TriggerException e) {
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e);
+                }
             }
         }
     }

@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 public class ExSchComponent
 extends StackPane {
-    private ArrayList<ExSchComponent> childrenList = new ArrayList();
+    private final ArrayList<ExSchComponent> childrenList = new ArrayList();
 
     public ArrayList<ExSchComponent> getChildrenList() {
         return this.childrenList;

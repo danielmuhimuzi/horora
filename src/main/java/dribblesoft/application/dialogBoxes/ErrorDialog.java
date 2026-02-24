@@ -4,11 +4,13 @@
 package dribblesoft.application.dialogBoxes;
 
 import dribblesoft.application.myControls.MyButton;
+import javafx.scene.image.Image;
 
 public class ErrorDialog
 extends CustomDialog {
     public ErrorDialog(String message) {
         super("Erreur", "Une erreur est survenue", message);
+        this.getIcons().add(new Image("/application/icons/logo_horora_titlebar.png"));
         MyButton closeButton = new MyButton("Fermer");
         closeButton.setOnAction(e -> this.close());
         this.setButtons(closeButton);

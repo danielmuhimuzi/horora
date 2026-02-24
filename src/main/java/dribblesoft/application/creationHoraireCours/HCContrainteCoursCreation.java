@@ -1,11 +1,11 @@
 package dribblesoft.application.creationHoraireCours;
 
-import dribblesoft.DataRepresntation.DataModel.ContrainteCours;
-import dribblesoft.DataRepresntation.DataModel.Cours;
+import dribblesoft.DataRepresntation.DataModel.*;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.myControls.InfoButton;
 import dribblesoft.application.myControls.MyLabel;
+import dribblesoft.flyWeight.FlyWeight;
 import javafx.geometry.Insets;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -14,16 +14,18 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 
+import java.util.ArrayList;
+
 public class HCContrainteCoursCreation extends TitledPane {
 
     private final Cours cours;
-    private final ContrainteCours contr;
+    private final ArrayList<ContrainteCours> contrlist = new ArrayList<>();
     private final ComboBox<Integer> cbNbrHeures;
     private final ComboBox<Integer> cbNbrHeuresCons;
 
     public HCContrainteCoursCreation(Cours cours) throws DatabaseAccessException, TriggerException {
         this.cours = cours;
-        this.contr = cours.getContrCours();
+        this.createContrList();
 
         String nom = cours.getNom().getValeur() + " (" + cours.getAbrege().getValeur() + ") ";
         Label lNbrHeures = new MyLabel("Volume horaire par semaine :");
@@ -34,17 +36,24 @@ public class HCContrainteCoursCreation extends TitledPane {
             cbNbrHeures.getItems().add(i);
         }
         cbNbrHeures.setPrefWidth(200.0);
-        cbNbrHeures.setOnAction(e -> contr.setNbrHeures(cbNbrHeures.getValue()));
+        cbNbrHeures.setOnAction(e -> {
+            for(ContrainteCours contr : contrlist) {
+                contr.setNbrHeures(cbNbrHeures.getValue());
+            }
+        });
 
         this.cbNbrHeuresCons = new ComboBox<>();
         for (int i = 1; i <= 15; i++) {
             cbNbrHeuresCons.getItems().add(i);
         }
         cbNbrHeuresCons.setPrefWidth(200.0);
-        cbNbrHeuresCons.setOnAction(e -> contr.setNbrHeuresCons(cbNbrHeuresCons.getValue()));
+        cbNbrHeuresCons.setOnAction(e -> {
+            for(ContrainteCours contr : contrlist) {
+                contr.setNbrHeuresCons(cbNbrHeuresCons.getValue());
+            }
+        });
 
         InfoButton infoNbrHeures = getInfoButton();
-
         String text2 = """
                 Le nombre d'heures consécutives indique combien d'heures ce cours est censé être dispensé en une seule séance.
                 Par exemple, un cours avec 6 heures de volume horaire hebdomadaire et 2 heures consécutives aura 3 séances dans la semaine.
@@ -71,8 +80,8 @@ public class HCContrainteCoursCreation extends TitledPane {
         content.add(cbNbrHeuresCons, 1, 1);
         content.add(infoNbrHeuresCons, 2, 1);
 
-        this.cbNbrHeures.getSelectionModel().select(contr.getNbrHeures().getValeur());
-        this.cbNbrHeuresCons.getSelectionModel().select(contr.getNbrHeuresCons().getValeur());
+        this.cbNbrHeures.getSelectionModel().select(contrlist.get(0).getNbrHeures().getValeur());
+        this.cbNbrHeuresCons.getSelectionModel().select(contrlist.get(0).getNbrHeuresCons().getValeur());
 
         this.setText(nom);
         this.setContent(content);
@@ -89,6 +98,25 @@ public class HCContrainteCoursCreation extends TitledPane {
                 checkValidityAndShowDialog();
             }
         });
+    }
+
+    private void createContrList() throws TriggerException, DatabaseAccessException {
+        Classe classe = (Classe) FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(cours.getClasse().getValeur());
+        Option option = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
+        Classe.Degre degre = classe.getDegre().getValeur();
+
+        for (BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.CLASSE).getForEach(option.getClasses())){
+            Classe cl = (Classe) base;
+            if (cl.getDegre().getValeur() == degre) {
+                for(BaseDataModel baseCours : FlyWeight.getFlyWeight(FlyWeight.COURS).getForEach(cl.getListeCours())){
+                    Cours c = (Cours) baseCours;
+                    if (cours.getNom().getValeur().equals(c.getNom().getValeur()) &&
+                            cours.getAbrege().getValeur().equals(c.getAbrege().getValeur())) {
+                        this.contrlist.add(c.getContrCours());
+                    }
+                }
+            }
+        }
     }
 
     private static InfoButton getInfoButton() {
@@ -110,16 +138,12 @@ public class HCContrainteCoursCreation extends TitledPane {
     }
 
     public boolean isValid() {
-        int nbrH = contr.getNbrHeures().getValeur();
-        int nbrHC = contr.getNbrHeuresCons().getValeur();
+        int nbrH = contrlist.get(0).getNbrHeures().getValeur();
+        int nbrHC = contrlist.get(0).getNbrHeuresCons().getValeur();
         return nbrH % nbrHC == 0;
     }
 
     public Cours getCours() {
         return cours;
-    }
-
-    public ContrainteCours getContr() {
-        return contr;
     }
 }

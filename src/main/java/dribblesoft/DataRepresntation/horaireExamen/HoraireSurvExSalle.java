@@ -8,7 +8,6 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.DatabaseAccess.RootAccess.*;
 import dribblesoft.flyWeight.FlyWeight;
 
-import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -51,7 +50,7 @@ public class HoraireSurvExSalle extends BaseDataModel {
                 query.setQueryType(QueryTypes.INSERT);
 
                 query.putData(new Data<>(this.session.getAttribut(), this.session.getValeur()));
-                query.putData(new Data<>("JOUR", Date.valueOf(date)));
+                query.putData(new Data<>("JOUR", date.toString()));
                 query.putData(new Data<>(this.salle.getAttribut(), this.salle.getValeur()));
                 query.putData(new Data<>("SURVEILLANT", prof));
 

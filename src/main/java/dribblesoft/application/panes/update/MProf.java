@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 public class MProf extends GridPane {
     private final Prof prof;
@@ -47,6 +48,8 @@ public class MProf extends GridPane {
     private StringProperty pPostNom;
     private StringProperty pPrenom;
     private StringProperty pDomaine;
+
+    private Stage owner;
 
     public MProf(Prof prof) {
         this.setBackground(new Background(Backgrounds.get(Backgrounds.CONTAINEUR)));
@@ -145,6 +148,8 @@ public class MProf extends GridPane {
 
             save.setDisable(true);
             cancel.setDisable(true);
+
+            this.owner.close();
         });
     }
 
@@ -159,6 +164,10 @@ public class MProf extends GridPane {
             tfPostNom.setEditable(true);
             tfPrenom.setEditable(true);
             tfDomaine.setEditable(true);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -214,5 +223,13 @@ public class MProf extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

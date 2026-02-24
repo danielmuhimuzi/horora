@@ -85,9 +85,9 @@ public class CSurveillantFull extends ScrollPane {
                     this.surveillantsListProf.removeSurveillant(surv);
                 }
             });
-        });
 
-        Platform.runLater(() -> this.setVvalue(1.0));
+            Platform.runLater(() -> this.setVvalue(1.0));
+        });
     }
 
     private void createLastSurvProperty() {

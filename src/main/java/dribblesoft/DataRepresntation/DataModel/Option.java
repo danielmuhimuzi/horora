@@ -6,8 +6,7 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.DatabaseAccess.RootAccess.*;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class Option extends BaseDataModel {
@@ -37,13 +36,41 @@ public class Option extends BaseDataModel {
 
     @Override
     public void insert() throws DatabaseAccessException, TriggerException {
-        Query query = getQuery();
-        query.eraseData();
-        query.setQueryType(QueryTypes.INSERT);
-        query.putData(new Data<>(nom.getAttribut(), nom.getValeur()));
-        query.putData(new Data<>(abreviation.getAttribut(), abreviation.getValeur()));
-        query.putData(new Data<>(cycle.getAttribut(), cycle.getValeur()));
-        QueryBuilderDirector.execute(query);
+        Connection connection = null;
+        try {
+            connection = HororaConnection.getConnectionInstance().getConnection();
+        } catch (SQLException e) {
+            DatabaseAccessException dbe = new DatabaseAccessException();
+            dbe.setSource(e);
+            throw dbe;
+        }
+        String sql = "INSERT INTO section (nom, abreviation, cycle) VALUES (?, ?, ?)";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, nom.getValeur());
+            stmt.setString(2, abreviation.getValeur());
+            stmt.setString(3, cycle.getValeur());
+
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows == 0) {
+                throw new DatabaseAccessException();
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    int newId = generatedKeys.getInt(1);
+                    // tu peux stocker cet id dans ton objet courant :
+                    this.setId(newId);
+                } else {
+                    throw new DatabaseAccessException();
+                }
+            }
+
+        } catch (SQLException e) {
+            DatabaseAccessException dbe = new DatabaseAccessException();
+            dbe.setSource(e);
+            throw dbe;
+        }
     }
 
     @Override

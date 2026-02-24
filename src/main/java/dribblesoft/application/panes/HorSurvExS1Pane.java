@@ -1,6 +1,7 @@
 package dribblesoft.application.panes;
 
 import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
+import dribblesoft.DataRepresntation.Utility.SessionExamen;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireExamenClasse;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
@@ -101,7 +102,7 @@ public class HorSurvExS1Pane extends VBox {
                     return;
                 }
 
-                int flyweightKey = (session == 1) ? 8 : 9;
+                int flyweightKey = (session == SessionExamen.PREMIER_SEMESTRE) ? FlyWeight.HORAIRE_EX_CL_S1 : FlyWeight.HORAIRE_EX_CL_S2;
                 boolean noStructHoraire = true;
 
                 for (BaseDataModel base : FlyWeight.getFlyWeight(flyweightKey).getValues()) {

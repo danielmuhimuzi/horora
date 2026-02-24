@@ -28,7 +28,6 @@ public class CHPVer {
         }
 
         this.hp = (HoraireProf) FlyWeight.getFlyWeight(FlyWeight.HORAIRE_PROF).get(this.prof.getId());
-        System.out.println("HoraireProfStruct : " + this.hp.getStruct().getId());
     }
 
     public void verifier() throws DatabaseAccessException, TriggerException, CHPVerExc {

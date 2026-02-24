@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- Langue = 1036 = Français -->
+  <Product Id="*" Name="Horora" Language="1036" Version="1.0.0"
+           Manufacturer="DribbleSoft"
+           UpgradeCode="11111111-2222-3333-4444-555555555555">
+
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+
+    <Media Id="1" Cabinet="media1.cab" EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="Horora" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <!-- Raccourci bureau -->
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="bbbbbbbb-cccc-dddd-eeee-ffffffffffff">
+        <Shortcut Id="HororaDesktopShortcut"
+                  Name="Horora"
+                  Description="Horora"
+                  Target="[INSTALLFOLDER]Horora.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveDesktopShortcut" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\DribbleSoft\Horora"
+                       Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Fonctionnalités -->
+    <Feature Id="MainFeature" Title="Horora" Level="1">
+      <!-- Tous les fichiers (Horora.exe, app, runtime, etc.) -->
+      <ComponentGroupRef Id="HororaComponents" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- Icône affichée dans Ajout/Suppression de programmes -->
+    <Icon Id="AppIcon" SourceFile="horora.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Interface utilisateur avec licence -->
+    <WixVariable Id="WixUILicenseRtf" Value="HororaLicence.rtf" />
+
+    <!-- Définir correctement l'install dir pour l'UI -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_InstallDir" />
+
+  </Product>
+</Wix>

@@ -4,11 +4,11 @@ import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
 import dribblesoft.DataRepresntation.DataModel.Surveillant;
 import dribblesoft.DataRepresntation.Utility.SessionExamen;
 import dribblesoft.DataRepresntation.horaireExamen.DayEx;
+import dribblesoft.DataRepresntation.horaireExamen.HEComponent;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireExamenProf;
 import dribblesoft.DataRepresntation.horaireExamen.HoraireSurvExSalle;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
-import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.flyWeight.FlyWeight;
 
 import java.time.LocalDate;
@@ -38,6 +38,8 @@ public class HSEAlgorithmCore {
                 ? FlyWeight.HORAIRE_EX_SURV_SALLE1
                 : FlyWeight.HORAIRE_EX_SURV_SALLE2;
 
+        FlyWeight.getFlyWeight(flyWeightArg).refresh();
+
         for (BaseDataModel base : FlyWeight.getFlyWeight(flyWeightArg).getValues()) {
             HoraireSurvExSalle horaire = (HoraireSurvExSalle) base;
             this.salles.add(horaire);
@@ -47,44 +49,38 @@ public class HSEAlgorithmCore {
     }
 
     private void createKeys() throws DatabaseAccessException, TriggerException {
-        try {
-            int flyWeightArg = (session == SessionExamen.PREMIER_SEMESTRE)
-                    ? FlyWeight.HORAIRE_EX_PR_S1
-                    : FlyWeight.HORAIRE_EX_PR_S2;
+        // Initialiser this.keys avant d'entrer dans le bloc try pour éviter un NullPointerException
+        int flyWeightArg = (session == SessionExamen.PREMIER_SEMESTRE)
+                ? FlyWeight.HORAIRE_EX_PR_S1
+                : FlyWeight.HORAIRE_EX_PR_S2;
 
-            HoraireExamenProf horaireEx = (HoraireExamenProf)
-                    (new ArrayList<>(FlyWeight.getFlyWeight(flyWeightArg).getValues())).get(0);
+        HoraireExamenProf horaireEx = (HoraireExamenProf)
+                (new ArrayList<>(FlyWeight.getFlyWeight(flyWeightArg).getValues())).get(0);
+        horaireEx.selectStruct();
+        horaireEx.buildKernel();
 
-            this.keys = new TreeSet<>();
+        this.keys = new TreeSet<>();
 
-            for (DayEx day : horaireEx.getDays().keySet()) {
-                if (day.isDisponibility() && !day.isBlocus()) {
-                    this.keys.add(day.getDate());
-                }
+        for(List<HEComponent> listDays : horaireEx.getKernel().getChildren().values()){
+            DayEx day = (DayEx) listDays.get(0);
+                this.keys.add(day.getDate());
+        }
+
+        // Si aucune date n'est disponible, ajouter une date par défaut pour éviter une collection vide
+        for (HoraireSurvExSalle salle : this.salles){
+            for (LocalDate key : this.keys) {
+                salle.getData().put(key, new ArrayList<>());
             }
-
-            for (HoraireSurvExSalle salle : this.salles) {
-                for (LocalDate key : this.keys) {
-                    salle.getData().put(key, new ArrayList<>());
-                }
-            }
-
-        } catch (DatabaseAccessException dae) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
-        } catch (TriggerException te) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
-        } catch (Exception e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
         }
     }
 
     public void process() {
         for (LocalDate key : this.keys) {
             Collections.shuffle(this.surveillants);
+
             ArrayDeque<Surveillant> survQueue = new ArrayDeque<>(this.surveillants);
             HashSet<Integer> alreadyAssigned = new HashSet<>();
             int j = 0;
-
             for (HoraireSurvExSalle salle : this.salles) {
                 int nbrSurv = salle.getNbrSurveillants();
                 int i = 0;
@@ -92,7 +88,9 @@ public class HSEAlgorithmCore {
                 while (i < nbrSurv) {
                     BaseDataModel surv = null;
 
+                    int searchCount = 0;
                     while (!survQueue.isEmpty()) {
+                        searchCount++;
                         Surveillant candidate = survQueue.poll();
                         if (!alreadyAssigned.contains(candidate.getId())) {
                             surv = candidate;
@@ -101,13 +99,11 @@ public class HSEAlgorithmCore {
                     }
 
                     if (surv == null) {
-                        System.out.println("WARNING: Not enough surveillants for date " + key);
                         break;
                     }
 
                     salle.getData().get(key).add(surv.getId());
                     alreadyAssigned.add(surv.getId());
-                    System.out.println("put data : date " + key + ", salle " + salle.getId() + ", surv " + surv.getId() + ", iter " + ++j);
                     i++;
                 }
             }

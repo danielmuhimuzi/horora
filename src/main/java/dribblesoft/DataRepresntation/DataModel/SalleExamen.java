@@ -76,7 +76,7 @@ public class SalleExamen extends BaseDataModel {
             query.putData(new Data<>(nom.getAttribut(), nom.getValeur()));
         if (abrege.isUpdated())
             query.putData(new Data<>(abrege.getAttribut(), abrege.getValeur()));
-        if (classe.isUpdated())
+        if (classe.isUpdated() && !classe.getValeur().equals(0))
             query.putData(new Data<>(classe.getAttribut(), classe.getValeur()));
         if (nbrPlacesParBanc.isUpdated())
             query.putData(new Data<>(nbrPlacesParBanc.getAttribut(), nbrPlacesParBanc.getValeur()));

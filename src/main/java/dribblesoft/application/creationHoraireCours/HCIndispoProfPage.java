@@ -58,7 +58,7 @@ public class HCIndispoProfPage extends ScrollPane {
         createInfoButton();
         createNote();
 
-        this.content.getChildren().addAll(sv, infoButton);
+        this.content.getChildren().addAll(infoButton, sv);
         this.setContent(content);
     }
 

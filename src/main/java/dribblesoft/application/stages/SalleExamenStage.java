@@ -1,9 +1,16 @@
 package dribblesoft.application.stages;
 
+import dribblesoft.DataRepresntation.DataModel.BaseDataModel;
+import dribblesoft.DataRepresntation.DataModel.SalleExamen;
+import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
+import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.creationSallesExamens.*;
+import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.seStepNavigationHandler.*;
 import dribblesoft.application.utilities.Backgrounds;
+import dribblesoft.flyWeight.FlyWeight;
+import dribblesoft.salleExamenAlgorithms.algorithm.SEDAlgorithm;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -39,6 +46,7 @@ public class SalleExamenStage extends Stage {
     private final Label title = new Label();
     private final HBox buttonBox;
     private HoraireConceptionStage.StepConfig lastStepShown;
+    private SEDAlgorithm algorithm; // Algorithme de répartition des élèves
 
     private SalleExamenStage() {
         this.setTitle("Salles d'examens et répartition des élèves");
@@ -183,6 +191,22 @@ public class SalleExamenStage extends Stage {
         step1.setToShow(true);
         step1.setUseDefaultButtons(false);
         step1.setCustomButton(this.btnSuivant);
+        step1.getEventHandlers().add(event -> {
+            try {
+                for(BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.SALLE_EX).getValues()) {
+                    if(base instanceof SalleExamen) {
+                        base.delete();
+                    }
+                }
+
+                FlyWeight.getFlyWeight(FlyWeight.SALLE_EX).refresh();
+            } catch (DatabaseAccessException dae) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.DELETE, dae.getSource());
+            } catch (TriggerException te) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+            }
+        });
+        step1.getEventHandlers().add(new SEAAssignationNumeroOrdre());
         step1.getEventHandlers().add(new SEGoToNextStepHandler());
         this.steps.put(1, step1);
         this.showStep(step1);
@@ -212,6 +236,21 @@ public class SalleExamenStage extends Stage {
         step3.setUseDefaultButtons(true);
         step3.getEventFilters().add(new SESalleSavedFilter(content));
         step3.getEventFilters().add(new SEConformityFilter(content));
+        // Création et initialisation de SEDAlgorithm avant de passer à l'étape suivante
+        step3.getEventHandlers().add(event -> {
+            try {
+                // Créer une nouvelle instance de SEDAlgorithm
+                FlyWeight.getFlyWeight(FlyWeight.SALLE_EX).refresh();
+                SEDAlgorithm algorithm = new SEDAlgorithm();
+                algorithm.initialize();
+                // Définir cette instance dans SalleExamenStage pour qu'elle soit accessible aux étapes suivantes
+                SalleExamenStage.getInstance().setAlgorithm(algorithm);
+            } catch (DatabaseAccessException dae) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.DELETE, dae.getSource());
+            } catch (TriggerException te) {
+                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
+            }
+        });
         step3.getEventHandlers().add(new SEGoToNextStepHandler());
         this.steps.put(3, step3);
     }
@@ -236,7 +275,17 @@ public class SalleExamenStage extends Stage {
         step5.setUseDefaultButtons(false);
         step5.setCustomButton(this.btnTerminer);
         step5.getEventHandlers().add(event -> this.btnTerminer.setDisable(true));
-        step5.getEventHandlers().add(new SEEnregistrementrepartitionHandler(content));
+        step5.getEventHandlers().add(event -> {
+            this.close();
+        });
         this.steps.put(5, step5);
+    }
+
+    public SEDAlgorithm getAlgorithm() {
+        return algorithm;
+    }
+
+    public void setAlgorithm(SEDAlgorithm algorithm) {
+        this.algorithm = algorithm;
     }
 }

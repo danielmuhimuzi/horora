@@ -2,6 +2,9 @@ package dribblesoft.flyWeight;
 
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
+import dribblesoft.application.SplashScreen;
+import dribblesoft.application.dialogBoxes.HororaErrorAlert;
+import javafx.application.Platform;
 
 import java.util.HashMap;
 
@@ -73,12 +76,94 @@ public class FlyWeight {
         return instance.track.get(key);
     }
 
-    public static void initializeAll() throws DatabaseAccessException, TriggerException {
+    public static void initializeAll(SplashScreen splashScreen) throws DatabaseAccessException, TriggerException {
+        try {
+            if (instance == null) {
+                instance = new FlyWeight();
+            }
+
+            try {
+                // Initialisation de la progression à 0
+                if (splashScreen != null) {
+                    Platform.runLater(() -> splashScreen.updateProgress(0.05));
+
+                    // Wait a moment to ensure progress is shown
+                    Thread.sleep(100);
+                }
+
+                // Calculer le nombre total d'éléments à charger
+                int totalItems = instance.track.size();
+                int currentItem = 0;
+
+                // Obtenir les clés triées pour un chargement ordonné
+                Integer[] keys = instance.track.keySet().toArray(new Integer[0]);
+
+                // Rafraîchir chaque FlyWeight et mettre à jour la progression graduellement
+                for (Integer key : keys) {
+                    try {
+                        FlyWeightBase fw = instance.track.get(key);
+
+                        // Début du chargement de cet élément - montrer la progression
+                        if (splashScreen != null) {
+                            final double finalStartProgress = 0.05 + 0.90 * ((double) currentItem / totalItems);
+                            Platform.runLater(() -> splashScreen.updateProgress(finalStartProgress));
+                        }
+
+                        // Charger les données par étapes pour cet élément
+                        fw.refresh();
+
+                        // Mettre à jour la progression après le chargement de cet élément
+                        currentItem++;
+                        if (splashScreen != null) {
+                            double progress = 0.05 + 0.90 * ((double) currentItem / totalItems);
+                            final double finalProgress = Math.min(progress, 0.95);
+                            Platform.runLater(() -> splashScreen.updateProgress(finalProgress));
+                        }
+
+                        // Petite pause pour permettre à l'UI de se mettre à jour
+                        if (splashScreen != null) {
+                            Thread.sleep(50);
+                        }
+                    } catch (Exception e) {
+                        Platform.runLater(() ->
+                                HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e)
+                        );
+                        // Continue with the next item even if there's an error
+                    }
+                }
+
+                // Progression à 100% à la fin
+                if (splashScreen != null) {
+                    Platform.runLater(() -> splashScreen.updateProgress(1.0));
+
+                    // Une petite pause supplémentaire pour montrer la progression complète
+                    Thread.sleep(300);
+                }
+
+            } catch (Exception e) {
+                Platform.runLater(() ->
+                        HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e)
+                );
+            }
+        } catch (Exception e) {
+            Platform.runLater(() ->
+                    HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, e)
+            );
+        }
+    }
+
+    // Méthode pour initialiser un index spécifique (utilisé par le SplashScreen dans Main.java)
+    public static void initializeIndex(int index) throws DatabaseAccessException, TriggerException {
         if (instance == null) {
             instance = new FlyWeight();
         }
-        for (FlyWeightBase fw : instance.track.values()) {
-            fw.refresh();
+
+        // Vérifier que l'index est valide
+        if (index >= 0 && index < instance.track.size()) {
+            // Récupérer la clé correspondant à l'index
+            Integer key = (Integer) instance.track.keySet().toArray()[index];
+            // Rafraîchir le FlyWeight correspondant
+            instance.track.get(key).refresh();
         }
     }
 }

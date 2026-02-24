@@ -99,7 +99,6 @@ public class HoraireExamenData extends BaseDataModel {
             }
 
             statement.executeUpdate();
-
         } catch (SQLException e) {
             DatabaseAccessException dae = new DatabaseAccessException();
             dae.setSource((SQLException) e);
@@ -305,7 +304,7 @@ public class HoraireExamenData extends BaseDataModel {
     public void setCours(int cours) {
         this.cours.setValeur(cours);
         try {
-            this.ctrCl = (ContrainteClasse) FlyWeight.getFlyWeight(FlyWeight.TRONC_COMMUN).get(cours);
+            this.ctrCl = (ContrainteClasse) FlyWeight.getFlyWeight(FlyWeight.PARALLELE).get(cours);
         } catch (DatabaseAccessException dae) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());
         } catch (TriggerException te) {

@@ -74,7 +74,12 @@ public class HoraireSurvExSurveillant extends BaseDataModel {
         ResultSet rs = query.getResultatSet();
 
         try {
+            boolean hasData = false;
+            int rowCount = 0;
+
             while (rs.next()) {
+                hasData = true;
+                rowCount++;
                 LocalDate date = rs.getDate("JOUR").toLocalDate();
                 int salle = rs.getInt("SALLE");
                 this.put(date, salle);

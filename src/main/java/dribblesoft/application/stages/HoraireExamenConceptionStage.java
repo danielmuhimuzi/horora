@@ -4,6 +4,7 @@ import dribblesoft.application.creationHoraireExamen.*;
 import dribblesoft.application.heStepNavigationHandler.*;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.utilities.Backgrounds;
+import dribblesoft.horaireExamenAlgorithms.HEADirector;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -36,6 +37,7 @@ public class HoraireExamenConceptionStage extends Stage {
     private final MyButton btnTerminer = new MyButton("Terminer");
     private final Label title = new Label();
     private final HBox buttonBox;
+    private HEADirector director;
     private HoraireConceptionStage.StepConfig lastStepShown;
     private static HoraireExamenConceptionStage instanceS1;
     private static HoraireExamenConceptionStage instanceS2;
@@ -207,6 +209,7 @@ public class HoraireExamenConceptionStage extends Stage {
         step.setTitle("Étape 4 : Création des moutures");
         step.setToShow(true);
         step.getEventFilters().add(new HEMoutureAssignmentFilter(session));
+        step.getEventHandlers().add(new HEUpdateStructHandler(content));
         step.getEventHandlers().add(new HEInsertAssStructExHandler(session));
         step.getEventHandlers().add(new HECreateProfStructHandler(session, content));
         step.getEventHandlers().add(e -> {
@@ -260,5 +263,13 @@ public class HoraireExamenConceptionStage extends Stage {
         instanceS1 = null;
         instanceS2 = null;
         super.close();
+    }
+
+    public HEADirector getDirector() {
+        return director;
+    }
+
+    public void setDirector(HEADirector director) {
+        this.director = director;
     }
 }

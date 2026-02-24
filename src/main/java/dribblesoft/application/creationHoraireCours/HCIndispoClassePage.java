@@ -57,7 +57,7 @@ public class HCIndispoClassePage extends ScrollPane {
         this.createListeners();
         this.createInfoButton();
 
-        this.content.getChildren().addAll(sv, infoButton);
+        this.content.getChildren().addAll(infoButton, sv);
         this.setContent(this.content);
     }
 

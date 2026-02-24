@@ -17,6 +17,7 @@ import dribblesoft.DatabaseAccess.RootAccess.QueryBuilderDirector;
 import dribblesoft.application.creationHoraireCours.HCCreationMouture;
 import dribblesoft.application.creationHoraireCours.HCCreationMoutureTab;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
+import dribblesoft.flyWeight.FlyWeight;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Tab;
 
@@ -77,6 +78,9 @@ extends HCStepsNavigationHandler {
                 profStruct.setSamedi(Math.max(profStruct.getSamedi().getValeur(), s.getSamedi().getValeur()));
             }
             profStruct.update();
+            FlyWeight.getFlyWeight(FlyWeight.STRUCT_HORAIRE_COURS).refresh();
+            FlyWeight.getFlyWeight(FlyWeight.HORAIRE_CLASSE).refresh();
+            FlyWeight.getFlyWeight(FlyWeight.HORAIRE_PROF).refresh();
         }
         catch (DatabaseAccessException e) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e.getSource());

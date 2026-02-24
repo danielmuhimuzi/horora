@@ -10,6 +10,7 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.flyWeight.FlyWeight;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class DistributionAlgorithm {
     private final DispatchingSet dispSet;
@@ -35,12 +36,12 @@ public class DistributionAlgorithm {
             horaire.buildKernel();
             horaire.select();
 
-            for (HEComponent comp : horaire.getKernel().getChildren().values()) {
-                DayEx day = (DayEx) comp;
+            for (List<HEComponent> listComp : horaire.getKernel().getChildren().values()) {
+                DayEx day = (DayEx) listComp.get(0);
                 if (!(day.isDisponibility() & !day.isBlocus())) continue;
 
-                for (HEComponent comp2 : day.getChildren().values()) {
-                    CellEx cell = (CellEx) comp2;
+                for (List<HEComponent> listComp2 : day.getChildren().values()) {
+                    CellEx cell = (CellEx) listComp2.get(0);
                     for (int idSalle : this.dispSet.getClasses().get(horaire.getId())) {
                         CoursDispatch cours = ExamenDataToCoursDispatchConverter.convert(cell.toHorExData());
                         if (cours == null) continue;

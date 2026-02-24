@@ -26,6 +26,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 import java.util.Objects;
 
@@ -69,7 +70,9 @@ extends GridPane {
     private boolean isVilleValid;
     private boolean saveStateProperty;
 
-    public CEcole(){
+    private Stage owner;
+
+    public CEcole() {
         super();
 
         try {
@@ -327,6 +330,7 @@ extends GridPane {
 
                 this.save.setDisable(true);
                 this.cancel.setDisable(true);
+                this.owner.close();
             }
         });
     }
@@ -353,6 +357,10 @@ extends GridPane {
             this.tfMail.setEditable(true);
             this.tfWebsite.setEditable(true);
             this.tfTele.setEditable(true);
+
+            if(owner != null) {
+                owner.close();
+            }
         });
     }
 
@@ -439,5 +447,9 @@ extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

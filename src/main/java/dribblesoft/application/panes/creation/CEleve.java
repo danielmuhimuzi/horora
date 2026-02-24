@@ -20,6 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
 public class CEleve extends GridPane {
 
@@ -49,6 +50,8 @@ public class CEleve extends GridPane {
     private boolean isPostNomValid;
     private boolean isPrenomValid;
     private boolean dataValidity;
+
+    private Stage owner;
 
     public CEleve(Classe classe) {
         this.classe = classe;
@@ -159,6 +162,8 @@ public class CEleve extends GridPane {
                 } catch (TriggerException te) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.TRIGGER, te);
                 }
+
+                this.owner.close();
             }
         });
     }
@@ -169,6 +174,10 @@ public class CEleve extends GridPane {
             this.tfNom.clear();
             this.tfPostNom.clear();
             this.tfPrenom.clear();
+
+            if(this.owner != null) {
+                this.owner.close();
+            }
         });
     }
 
@@ -247,5 +256,13 @@ public class CEleve extends GridPane {
 
     public Button getSave(){
         return save;
+    }
+
+    public Stage getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Stage owner) {
+        this.owner = owner;
     }
 }

@@ -103,7 +103,7 @@ public class ImpressionHandler {
             SnapshotParameters params = new SnapshotParameters();
             params.setFill(Color.TRANSPARENT);
 
-            double resolutionMultiplier = 3.0;
+            double resolutionMultiplier = 2.0;
             double width = nodeToSnapshot.getLayoutBounds().getWidth();
             double height = nodeToSnapshot.getLayoutBounds().getHeight();
 

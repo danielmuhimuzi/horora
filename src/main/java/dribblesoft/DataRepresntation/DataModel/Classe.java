@@ -3,8 +3,9 @@ package dribblesoft.DataRepresntation.DataModel;
 import dribblesoft.DataRepresntation.Utility.Field;
 import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
-import dribblesoft.DatabaseAccess.RootAccess.*;
-import dribblesoft.application.dialogBoxes.HororaErrorAlert;
+import dribblesoft.DatabaseAccess.RootAccess.Data;
+import dribblesoft.DatabaseAccess.RootAccess.Query;
+import dribblesoft.DatabaseAccess.RootAccess.QueryBuilderDirector;
 import dribblesoft.flyWeight.FlyWeight;
 
 import java.sql.ResultSet;
@@ -13,177 +14,201 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.TreeSet;
 
-public class Classe extends BaseDataModel {
-
-    private final Field<Integer> option;
-    private final Field<String> ordre;
-    private final Field<Degre> degre;
-    private final Field<Integer> struct_horaire;
+public class Classe
+extends BaseDataModel {
+    private final Field<Integer> option = new Field<>("SECTION");
+    private final Field<String> ordre = new Field<>("ORDRE");
+    private final Field<Degre> degre = new Field<>("DEGRE");
+    private final Field<Integer> struct_horaire = new Field<>("STRUCT_HORAIRE_COURS");
     private ArrayList<Integer> eleves;
     private ArrayList<Integer> cours;
 
     public Classe() throws DatabaseAccessException, TriggerException {
-        super();
-        option = new Field<>("SECTION");
-        ordre = new Field<>("ORDRE");
-        degre = new Field<>("DEGRE");
-        struct_horaire = new Field<>("STRUCT_HORAIRE_COURS");
     }
 
     public Classe(int ID) throws DatabaseAccessException, TriggerException {
         super(ID);
-        option = new Field<>("SECTION");
-        ordre = new Field<>("ORDRE");
-        degre = new Field<>("DEGRE");
-        struct_horaire = new Field<>("STRUCT_HORAIRE_COURS");
-        select();
+        this.select();
     }
 
     @Override
     public void insert() throws DatabaseAccessException, TriggerException {
-        Query query = getQuery();
+        Query query = this.getQuery();
         query.eraseData();
-        query.setQueryType(QueryTypes.INSERT);
-
-        if (option.getValeur() != null) {
-            query.putData(new Data<>(option.getAttribut(), option.getValeur()));
+        query.setQueryType(2);
+        if (this.option.getValeur() != null) {
+            query.putData(new Data<Integer>(this.option.getAttribut(), this.option.getValeur()));
         }
-        if (ordre.getValeur() != null)
-            query.putData(new Data<>(ordre.getAttribut(), ordre.getValeur()));
-        if (degre.getValeur() != null)
-            query.putData(new Data<>(degre.getAttribut(), degre.getValeur().chiffre()));
-
+        if (this.ordre.getValeur() != null) {
+            query.putData(new Data<String>(this.ordre.getAttribut(), this.ordre.getValeur()));
+        }
+        if (this.degre.getValeur() != null) {
+            query.putData(new Data<Integer>(this.degre.getAttribut(), this.degre.getValeur().chiffre()));
+        }
         QueryBuilderDirector.execute(query);
     }
 
     @Override
     public void update() throws DatabaseAccessException, TriggerException {
-        Query query = getQuery();
+        Query query = this.getQuery();
         query.eraseData();
-        query.setQueryType(QueryTypes.UPDATE);
-        query.setWhereClause("WHERE ID = " + getId());
+        query.setQueryType(3);
+        query.setWhereClause("WHERE ID = " + this.getId());
 
-        if (struct_horaire.isUpdated()) {
-            query.putData(new Data<>(struct_horaire.getAttribut(), struct_horaire.getValeur()));
-            QueryBuilderDirector.execute(query);
+        if (this.option.getValeur() != null) {
+            query.putData(new Data<Integer>(this.option.getAttribut(), this.option.getValeur()));
         }
+        if (this.ordre.getValeur() != null) {
+            query.putData(new Data<String>(this.ordre.getAttribut(), this.ordre.getValeur()));
+        }
+        if (this.degre.getValeur() != null) {
+            query.putData(new Data<Integer>(this.degre.getAttribut(), this.degre.getValeur().chiffre()));
+        }
+
+        if(this.struct_horaire.getValeur() != null && this.struct_horaire.getValeur() != 0) {
+            // Assurez-vous que la valeur de struct_horaire n'est pas nulle ou zéro avant de l'ajouter
+            // pour éviter les erreurs de base de données.
+            query.putData(new Data<Integer>(this.struct_horaire.getAttribut(), this.struct_horaire.getValeur()));
+        }
+
+        QueryBuilderDirector.execute(query);
     }
 
     @Override
     public void select() throws DatabaseAccessException, TriggerException {
-        Query query = getQuery();
+        Query query = this.getQuery();
         query.eraseData();
-        query.setQueryType(QueryTypes.SELECT);
-        query.setWhereClause("WHERE ID = " + getId());
-
+        query.setQueryType(1);
+        query.setWhereClause("WHERE ID = " + this.getId());
         QueryBuilderDirector.execute(query);
-
         ResultSet rs = query.getResultatSet();
         try {
             if (rs.next()) {
-                option.setValeur(rs.getInt("SECTION"));
-                ordre.setValeur(rs.getString("ORDRE"));
-                degre.setValeur(Degre.create(rs.getInt("DEGRE")));
-                struct_horaire.setValeur(rs.getInt(struct_horaire.getAttribut()));
+                this.option.setValeur(rs.getInt("SECTION"));
+                this.ordre.setValeur(rs.getString("ORDRE"));
+                this.degre.setValeur(Degre.create(rs.getInt("DEGRE")));
+                this.struct_horaire.setValeur(rs.getInt(this.struct_horaire.getAttribut()));
             }
-        } catch (SQLException e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
         }
-
+        catch (SQLException e) {
+            System.exit(0);
+        }
     }
 
     @Override
     public void delete() throws DatabaseAccessException, TriggerException {
-        Query query = getQuery();
+        Query query = this.getQuery();
         query.eraseData();
-        query.setQueryType(QueryTypes.DELETE);
-        query.setWhereClause("WHERE ID = " + getId());
+        query.setQueryType(4);
+        query.setWhereClause("WHERE ID = " + this.getId());
         QueryBuilderDirector.execute(query);
     }
 
     @Override
     public void buildQuery() {
-        Query query = getQuery();
-        query.setTableName(DatabaseObjects.CLASSE);
+        Query query = this.getQuery();
+        query.setTableName("CLASSE");
         query.setSelectAll();
     }
 
-    public Field<Integer> getOption() { return option; }
+    public Field<Integer> getOption() {
+        return this.option;
+    }
+
     public void setOption(int option) {
         this.option.setValeur(option);
     }
 
-    public Field<String> getOrdre() { return ordre; }
-    public void setOrdre(String ordre) { this.ordre.setValeur(ordre); }
+    public Field<String> getOrdre() {
+        return this.ordre;
+    }
 
-    public Field<Degre> getDegre() { return degre; }
-    public void setDegre(int degre) { this.degre.setValeur(Degre.create(degre)); }
+    public void setOrdre(String ordre) {
+        this.ordre.setValeur(ordre);
+    }
 
-    public Field<Integer> getStruct_horaire() { return struct_horaire; }
-    public void setStruct_horaire(Integer struct_horaire) { this.struct_horaire.setValeur(struct_horaire); }
+    public Field<Degre> getDegre() {
+        return this.degre;
+    }
+
+    public void setDegre(int degre) {
+        this.degre.setValeur(Degre.create(degre));
+    }
+
+    public Field<Integer> getStruct_horaire() {
+        return this.struct_horaire;
+    }
+
+    public void setStruct_horaire(Integer struct_horaire) {
+        this.struct_horaire.setValeur(struct_horaire);
+    }
 
     public ArrayList<Integer> getListeEleves() throws DatabaseAccessException, TriggerException {
-        if (eleves == null) {
-            eleves = new ArrayList<>();
-            selectEleves();
+        if (this.eleves == null) {
+            this.eleves = new ArrayList<>();
+            this.selectEleves();
         }
-        return eleves;
+        return this.eleves;
     }
 
     private void selectEleves() throws DatabaseAccessException, TriggerException {
         Query query = new Query();
-        query.setTableName(DatabaseObjects.ELEVE);
-        query.setQueryType(QueryTypes.SELECT);
+        query.setTableName("ELEVE");
+        query.setQueryType(1);
         query.putData(new Data<>("ID"));
-        query.setWhereClause("WHERE classe = " + getId());
+        query.setWhereClause("WHERE classe = " + this.getId());
         QueryBuilderDirector.execute(query);
-
         ResultSet rs = query.getResultatSet();
         try {
             while (rs.next()) {
-                eleves.add(rs.getInt("ID"));
+                this.eleves.add(rs.getInt("ID"));
             }
-        } catch (Exception e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
+        }
+        catch (SQLException e) {
+            System.exit(0);
         }
     }
 
     public ArrayList<Integer> getListeCours() throws DatabaseAccessException, TriggerException {
-        if (cours == null) {
-            cours = new ArrayList<>();
-            selectCours();
+        if (this.cours == null) {
+            this.cours = new ArrayList<>();
+            this.selectCours();
         }
-        return cours;
+        return this.cours;
     }
 
     private void selectCours() throws DatabaseAccessException, TriggerException {
         Query query = new Query();
-        query.setTableName(DatabaseObjects.COURS);
-        query.setQueryType(QueryTypes.SELECT);
+        query.setTableName("COURS");
+        query.setQueryType(1);
         query.putData(new Data<>("ID"));
-        query.setWhereClause("WHERE classe = " + getId());
+        query.setWhereClause("WHERE classe = " + this.getId());
         QueryBuilderDirector.execute(query);
-
         ResultSet rs = query.getResultatSet();
         try {
             while (rs.next()) {
-                cours.add(rs.getInt("ID"));
+                this.cours.add(rs.getInt("ID"));
             }
-        } catch (Exception e) {
-            HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.GENERIC, e);
+        }
+        catch (SQLException e) {
+            System.exit(0);
         }
     }
 
     public void assignNumEleves() throws DatabaseAccessException, TriggerException {
-        TreeSet<Eleve> sortedListEleves = new TreeSet<>(Comparator.comparing(eleve ->
-                eleve.getNom().getValeur() + eleve.getPostNom().getValeur() + eleve.getPrenom().getValeur()
-        ));
+        TreeSet<Eleve> sortedListEleves = new TreeSet<Eleve>(new Comparator<Eleve>(){
 
-        for (BaseDataModel base : FlyWeight.getFlyWeight(FlyWeight.ELEVE).getForEach(this.getListeEleves())) {
-            Eleve eleve = (Eleve) base;
+            @Override
+            public int compare(Eleve eleve1, Eleve eleve2) {
+                String el1 = String.valueOf(eleve1.getNom().getValeur()) + eleve1.getPostNom().getValeur() + eleve1.getPrenom().getValeur();
+                String el2 = String.valueOf(eleve2.getNom().getValeur()) + eleve2.getPostNom().getValeur() + eleve2.getPrenom().getValeur();
+                return el1.compareTo(el2);
+            }
+        });
+        for (BaseDataModel base : FlyWeight.getFlyWeight(17).getForEach(this.getListeEleves())) {
+            Eleve eleve = (Eleve)base;
             sortedListEleves.add(eleve);
         }
-
         int num = 0;
         for (Eleve eleve : sortedListEleves) {
             eleve.setNumero(++num);
@@ -191,18 +216,27 @@ public class Classe extends BaseDataModel {
         }
     }
 
-    public enum Degre {
-        SEPTIEME(7), HUITIEME(8), PREMIERE(1), DEUXIEME(2), TROISIEME(3), QUATRIEME(4);
+    public static enum Degre {
+        SEPTIEME(7),
+        HUITIEME(8),
+        PREMIERE(1),
+        DEUXIEME(2),
+        TROISIEME(3),
+        QUATRIEME(4);
 
         private final int num;
 
-        Degre(int num) {
+        private Degre(int num) {
             this.num = num;
         }
 
-        public int chiffre() { return num; }
+        public int chiffre() {
+            return this.num;
+        }
 
-        public String lettres() { return this.toString(); }
+        public String lettres() {
+            return this.toString();
+        }
 
         public static Degre create(int i) {
             return switch (i) {

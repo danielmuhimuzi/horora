@@ -5,15 +5,14 @@ import dribblesoft.DatabaseAccess.Exceptions.DatabaseAccessException;
 import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert;
 import dribblesoft.application.dialogBoxes.HororaErrorAlert.HororaErrorType;
-import dribblesoft.application.dialogBoxes.SaveMessageDialog;
 import dribblesoft.application.myControls.MyButton;
 import dribblesoft.application.myControls.MyLabel;
 import dribblesoft.application.myControls.WarningLabel;
-import dribblesoft.application.stages.MainStage;
 import dribblesoft.application.utilities.Backgrounds;
 import dribblesoft.application.utilities.Fonts;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import javafx.event.ActionEvent;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -116,7 +115,7 @@ public class CSurveillantNew extends GridPane {
 
     private void saveButton() {
         this.save = new MyButton("Enregistrer");
-        this.save.setOnAction(e -> {
+        this.save.addEventHandler(ActionEvent.ACTION,e -> {
             computeDataValidity();
             if (!dataValidity) {
                 SaveLogicSurveillant saveLogic = new SaveLogicSurveillant();
@@ -134,15 +133,12 @@ public class CSurveillantNew extends GridPane {
 
             try {
                 createSurveillant();
-                surv.insert();
+                //surv.insert();
                 save.setDisable(true);
                 cancel.setDisable(true);
                 wNom.setVisible(false);
                 wPostNom.setVisible(false);
                 wPrenom.setVisible(false);
-
-                SaveMessageDialog dialog = new SaveMessageDialog(MainStage.getInstance());
-                dialog.show();
             } catch (DatabaseAccessException dae) {
                 HororaErrorAlert.showError(HororaErrorType.INSERT, dae.getSource());
             } catch (TriggerException te) {
@@ -153,7 +149,7 @@ public class CSurveillantNew extends GridPane {
 
     private void cancelButton() {
         this.cancel = new MyButton("Annuler");
-        this.cancel.setOnAction(e -> {
+        this.cancel.addEventHandler(ActionEvent.ACTION, e -> {
             tfNom.clear();
             tfPostNom.clear();
             tfPrenom.clear();

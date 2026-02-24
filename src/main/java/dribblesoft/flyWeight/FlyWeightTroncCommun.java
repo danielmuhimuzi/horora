@@ -63,18 +63,14 @@ public class FlyWeightTroncCommun extends FlyWeightBase {
 
     @Override
     public void refresh(){
-        System.out.println("Refreshing Tronc Commun FlyWeight");
          this.getTrack().clear();
          this.getKeys().clear();
          try {
             this.selectKeys();
             this.getValues();
-            System.out.println("Tronc Commun FlyWeight size: " + this.getTrack().size());
          } catch (DatabaseAccessException | TriggerException e) {
             HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, e);
          }
-         System.out.println("Tronc Commun FlyWeight refreshed");
-         System.out.println("Tronc Commun FlyWeight size: " + this.getTrack().size());
     }
 
     public static FlyWeightTroncCommun getInstance() throws DatabaseAccessException, TriggerException {

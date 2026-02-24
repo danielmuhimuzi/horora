@@ -56,9 +56,7 @@ public class HEParallelRightContent extends VBox {
         createMainPane();
         createCurrent();
         createTCList();
-        System.out.println(">>> Avant initialize");
         initialize();
-        System.out.println(">>> Après initialize");
 
         this.setSpacing(20.0);
         this.setAlignment(Pos.TOP_CENTER);
@@ -140,7 +138,7 @@ public class HEParallelRightContent extends VBox {
         this.buttonBox.setPadding(new Insets(0.0, 20.0, 0.0, 0.0));
         this.getChildren().add(this.buttonBox);
 
-        this.creer = new MyButton("Nouveau bloc tronc-commun");
+        this.creer = new MyButton("Nouveau bloc de cours parallèles");
         this.buttonBox.getChildren().add(this.creer);
         this.creer.setOnAction(event -> {
             TableViewContainer container = new TableViewContainer();

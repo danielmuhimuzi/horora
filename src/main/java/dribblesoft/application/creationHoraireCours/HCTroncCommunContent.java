@@ -15,7 +15,6 @@ public class HCTroncCommunContent extends TabPane {
     private BooleanBinding saved;
 
     public HCTroncCommunContent() {
-        System.out.println(">>> HCTroncCommunContent appelé");
         for (Classe.Degre degre : Classe.Degre.values()) {
             if (degre != Classe.Degre.SEPTIEME && degre != Classe.Degre.HUITIEME) {
                 HCTroncCommunTab tab = new HCTroncCommunTab(degre);
@@ -35,9 +34,6 @@ public class HCTroncCommunContent extends TabPane {
             if(tct.wasLastTCSaved() != null)
                 properties.add(tct.wasLastTCSaved());
         }
-
-        System.out.println("last saved properties : ");
-        System.out.println(properties);
 
         this.saved = properties.get(0).and(properties.get(1)).and(properties.get(2).and(properties.get(3)));
     }

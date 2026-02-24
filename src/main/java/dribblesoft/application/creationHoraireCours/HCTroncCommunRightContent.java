@@ -57,9 +57,7 @@ public class HCTroncCommunRightContent extends VBox {
         createMainPane();
         createCurrent();
         createTCList();
-        System.out.println(">>> Avant initialize");
         initialize();
-        System.out.println(">>> Après initialize");
 
         this.setSpacing(20.0);
         this.setAlignment(Pos.TOP_CENTER);

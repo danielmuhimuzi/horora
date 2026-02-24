@@ -24,17 +24,11 @@ public class CustomTreeCellHCContrainteCoursLeft extends TreeCell<BaseDataModel>
                 setText(option.getNom().getValeur());
             } else if (item instanceof Classe classe) {
                 try {
-                    Option opt = (Option) FlyWeight.getFlyWeight(22).get(classe.getOption().getValeur());
-                    StringBuilder sb = new StringBuilder();
-                    sb.append(classe.getDegre().getValeur().chiffre()).append("e ");
-                    sb.append(opt.getAbreviation().getValeur());
+                    Option opt = (Option) FlyWeight.getFlyWeight(FlyWeight.OPTION).get(classe.getOption().getValeur());
+                    String sb = classe.getDegre().getValeur().chiffre() + "e " +
+                            opt.getAbreviation().getValeur();
 
-                    String ordre = classe.getOrdre().getValeur();
-                    if (ordre != null && !ordre.isEmpty()) {
-                        sb.append(" ").append(ordre);
-                    }
-
-                    setText(sb.toString());
+                    setText(sb);
 
                 } catch (DatabaseAccessException dae) {
                     HororaErrorAlert.showError(HororaErrorAlert.HororaErrorType.SELECT, dae.getSource());

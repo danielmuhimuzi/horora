@@ -20,10 +20,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.text.TextFlow;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
 
 public class HoraireCoursClasseLeft extends VBox {
@@ -78,20 +75,25 @@ public class HoraireCoursClasseLeft extends VBox {
 
     private void createOptionItems() {
         try {
-            ArrayList<Option> options = new ArrayList<>(Option.getOptions());
+            FlyWeight.getFlyWeight(FlyWeight.OPTION).refresh();
+            FlyWeight.getFlyWeight(FlyWeight.CLASSE).refresh();
+            List<Option> options = FlyWeight.getFlyWeight(FlyWeight.OPTION).getValues().stream()
+                    .map(model -> (Option) model)
+                    .toList();
+
             if (options.isEmpty()) return;
 
             TreeItem<BaseDataModel> firstClasseItem = null;
+            TreeItem<BaseDataModel> optionWithFirstClass = null;
 
-            for (int i = 0; i < options.size(); i++) {
-                Option option = options.get(i);
+            for (Option option : options) {
                 TreeItem<BaseDataModel> optionItem = new TreeItem<>(option);
                 this.rootItem.getChildren().add(optionItem);
 
                 ArrayList<Classe> classes = new ArrayList<>();
                 for (int idCl : option.getClasses()) {
                     try {
-                        Classe classe = (Classe) FlyWeight.getFlyWeight(2).get(idCl);
+                        Classe classe = (Classe) FlyWeight.getFlyWeight(FlyWeight.CLASSE).get(idCl);
                         classes.add(classe);
                     } catch (DatabaseAccessException dae) {
                         HororaErrorAlert.showError(HororaErrorType.SELECT, dae.getSource());
@@ -108,20 +110,23 @@ public class HoraireCoursClasseLeft extends VBox {
                 for (Classe classe : classes) {
                     TreeItem<BaseDataModel> classeItem = new TreeItem<>(classe);
                     optionItem.getChildren().add(classeItem);
-                    if (i == 0 && firstClasseItem == null) {
+
+                    if (firstClasseItem == null) {
                         firstClasseItem = classeItem;
+                        optionWithFirstClass = optionItem; // mémoriser son parent
                     }
                 }
-
-                if (i == 0) {
-                    optionItem.setExpanded(true);
-                }
             }
 
+            // ouvrir l’option qui contient la première classe rencontrée
+            if (optionWithFirstClass != null) {
+                optionWithFirstClass.setExpanded(true);
+            }
+
+            // ensuite sélectionner la classe
             if (firstClasseItem != null) {
-                this.arbre.getSelectionModel().select(firstClasseItem);
+                arbre.getSelectionModel().select(firstClasseItem);
             }
-
         } catch (DatabaseAccessException dae) {
             HororaErrorAlert.showError(HororaErrorType.SELECT, dae.getSource());
         } catch (TriggerException te) {
@@ -137,7 +142,7 @@ public class HoraireCoursClasseLeft extends VBox {
         this.arbre.setRoot(null);
         this.rootItem.getChildren().clear();
         this.createOptionItems();
-        this.arbre.getSelectionModel().clearSelection();
+        // Don't clear the selection here as createOptionItems already sets proper selection
         this.arbre.setRoot(this.rootItem);
         this.arbre.refresh();
     }

@@ -11,6 +11,7 @@ import dribblesoft.DatabaseAccess.Exceptions.TriggerException;
 import dribblesoft.flyWeight.FlyWeight;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class HECVer {
     private final Classe classe;
@@ -61,8 +62,8 @@ public class HECVer {
     }
 
     private void computeScheduleProperties() {
-        for (HEComponent component : this.horaire.getKernel().getChildren().values()) {
-            DayEx day = (DayEx) component;
+        for (List<HEComponent> listComponent : this.horaire.getKernel().getChildren().values()) {
+            DayEx day = (DayEx) listComponent.get(0);
             if (!day.isDisponibility()) continue;
             if (day.isBlocus()) {
                 nbrOfBlocus++;

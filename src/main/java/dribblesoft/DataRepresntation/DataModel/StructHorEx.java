@@ -34,7 +34,7 @@ public class StructHorEx extends BaseDataModel {
         this.session = new Field<>("SESSSION");
         this.debut = new Field<>("DEBUT");
         this.fin = new Field<>("FIN");
-        this.nbrExParJour = new Field<>("NBR_MAX_EX_PAR_JR");
+        this.nbrExParJour = new Field<>("NBR_MAX_EX_PAR_JR", 1);
         this.prof = new Field<>("PROF", false);
         this.saturday = new Field<>("SATURDAY", true);
 
@@ -43,7 +43,6 @@ public class StructHorEx extends BaseDataModel {
 
     @Override
     public void insert() throws DatabaseAccessException, TriggerException {
-        System.out.println("INSERTION DU STRUCT_HOR_EXAMEN : sess, prof, saturday " +  session.getValeur() + prof.getValeur() + saturday.getValeur());
         String sql = "INSERT INTO " + DatabaseObjects.STRUCT_HOR_EXAMEN +
                 " (SESSSION, PROF, SATURDAY) VALUES (?, ?, ?)";
 
@@ -74,10 +73,17 @@ public class StructHorEx extends BaseDataModel {
 
             if (rs.next()) {
                 this.session.setValeur(rs.getInt(session.getAttribut()));
-                this.debut.setValeur(rs.getDate(debut.getAttribut()));
-                this.fin.setValeur(rs.getDate(fin.getAttribut()));
+
+                Date dateDebut = rs.getDate(debut.getAttribut());
+                this.debut.setValeur(dateDebut);
+
+                Date dateFin = rs.getDate(fin.getAttribut());
+                this.fin.setValeur(dateFin);
+
                 this.nbrExParJour.setValeur(rs.getInt(nbrExParJour.getAttribut()));
+
                 this.prof.setValeur(rs.getBoolean(prof.getAttribut()));
+
                 this.saturday.setValeur(rs.getBoolean(saturday.getAttribut()));
             }
 
